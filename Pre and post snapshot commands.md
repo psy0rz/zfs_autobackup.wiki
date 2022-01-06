@@ -2,6 +2,8 @@
 
 You can run commands before and after the snapshot to freeze databases for example, to make the on-disk data consistent before snapshotting.
 
+Note: a ZFS snapshot is atomic, so most of the time freezing isnt really needed. If you restore a snapshot, the application will just think the server (or application) had a regular crash. Most modern databases can handle this fine.
+
 ## Method 1: Use snapshot mode
 
 Its possible to use zfs-autobackup in snapshot-only mode. This way you can just create a script that contains the pre and post steps:
@@ -26,7 +28,7 @@ This has the disadvantage that you might have to do the error handling yourself.
 
 ## Method 2: Use --pre-snapshot-cmd and --post-snapshot-cmd
 
-The commands will be executed on the source side. Use the `--pre-snapshot-cmd` and `--post-snapshot-cmd` options for this.
+With this method, zfs-autobackup will handle the pre and post execution for you.
 
 For example:
 
@@ -37,9 +39,7 @@ zfs-autobackup \
  --ssh-target backupserver backups/db1
 ```
 
-Some rules:
+The way this works:
 * The pre and post commands are always executed on the source side. (via ssh if needed)
-* If a pre-command fails, zfs-autobackup will exit with an error. (after executing the post-commands)
-* All post-commands are always executed. Even if the pre-commands or actual snapshot have failed. This way you can be sure that stuff is always cleanedup and unfreezed.
-
-
+* If a pre-command fails, it will immediately execute the post-commands and exit with an error code.
+* All post-commands are always executed. Even if the pre-commands or actual snapshot have failed. This way you can be sure that stuff is always cleaned up and unfreezed.
