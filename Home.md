@@ -257,12 +257,12 @@ Look in man ssh_config for many more options.
 * Use ```--clear-mountpoint``` to prevent the target server from mounting the backupped filesystem in the wrong place during a reboot.
 ## More information
 
-* [Performance tips (recommended)](Performance%20tips.md)
-* [Common problems and errors](Common%20problems.md)
-* [Thinning out obsolete snapshots](Thinner.md)
-* [Handling ZFS encryption](Encryption.md)
-* [Transfer buffering, compression and rate limiting.](Transfer%20buffering,%20compression%20and%20rate%20limiting.md)
-* [Custom Pre- and post-snapshot commands](Pre%20and%20post%20snapshot%20commands.md)
+* [Performance tips (recommended)](Performance%20tips)
+* [Common problems and errors](Common%20problems)
+* [Thinning out obsolete snapshots](Thinner)
+* [Handling ZFS encryption](Encryption)
+* [Transfer buffering, compression and rate limiting.](Transfer%20buffering,%20compression%20and%20rate%20limiting)
+* [Custom Pre- and post-snapshot commands](Pre%20and%20post%20snapshot%20commands)
 
 
 ## Usage
