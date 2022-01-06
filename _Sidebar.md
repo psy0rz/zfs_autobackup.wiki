@@ -1,5 +1,5 @@
 zfs-autobackup:
-* [Getting started](Home.md)
+* [Getting started](/Home.md)
 * [Performance tips (recommended)](Performance%20tips.md)
 * [Common problems and errors](Common%20problems.md)
 * [Thinning out obsolete snapshots](Thinner.md)
