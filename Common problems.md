@@ -25,3 +25,7 @@ Try using something like: --filter-properties xattr or --ignore-transfer-errors.
 This happens if you transfer between different Operating systems/zfs versions or feature sets.
 
 Try using the --ignore-transfer-errors option. This will ignore the error. It will still check if the snapshot is actually received correctly.
+
+> cannot receive incremental stream: kernel modules must be upgraded to receive this stream.
+
+This happens if you forget to use --encrypt, while the target datasets are already encrypted. (Very strange error message indeed)
