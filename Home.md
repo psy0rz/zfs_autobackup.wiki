@@ -237,29 +237,9 @@ This also allows you to make several snapshots during the day, but only backup t
 * [Thinning out obsolete snapshots](Thinner.md)
 * [Handling ZFS encryption](Encryption.md)
 * [Transfer bufferings, compression and rate limiting.](Pipes.md)
+* [Custom Pre- and post-snapshot commands](Pre+and+post+snapshot+commands.md)
 
 
-## Running custom commands before and after snapshotting
-
-You can run commands before and after the snapshot to freeze databases to make the on for example to make the on-disk data consistent before snapshotting.
-
-The commands will be executed on the source side. Use the `--pre-snapshot-cmd` and `--post-snapshot-cmd` options for this.
-
-For example:
-
-```sh
-zfs-autobackup \
-    --pre-snapshot-cmd 'daemon -f jexec mysqljail1 mysql -s -e "set autocommit=0;flush logs;flush tables with read lock;\\! echo \$\$ > /tmp/mysql_lock.pid && sleep 60"' \
-    --pre-snapshot-cmd 'daemon -f jexec mysqljail2 mysql -s -e "set autocommit=0;flush logs;flush tables with read lock;\\! echo \$\$ > /tmp/mysql_lock.pid && sleep 60"' \
-    --post-snapshot-cmd 'pkill -F /jails/mysqljail1/tmp/mysql_lock.pid' \
-    --post-snapshot-cmd 'pkill -F /jails/mysqljail2/tmp/mysql_lock.pid' \
-    backupfs1
-```
-
-Failure handling during pre/post commands:
-
-* If a pre-command fails, zfs-autobackup will exit with an error. (after executing the post-commands)
-* All post-commands are always executed. Even if the pre-commands or actual snapshot have failed. This way you can be sure that stuff is always cleanedup and unfreezed.
 
 ## Tips
 
