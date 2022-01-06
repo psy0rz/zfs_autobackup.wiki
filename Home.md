@@ -1,6 +1,7 @@
 
 # Getting started
 
+***Wiki is currently being build***
 ## Installation
 
 You only need to install zfs-autobackup on the side that initiates the backup. The other side doesnt need any extra configration.
