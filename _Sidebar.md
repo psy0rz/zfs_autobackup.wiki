@@ -1,6 +1,6 @@
 zfs-autobackup:
-* [Getting started](wiki/Home.md)
-* [Performance tips (recommended)](Performance%20tips.md)
+* [Getting started](Home)
+* [Performance tips (recommended)](Performance%20tips)
 * [Common problems and errors](Common%20problems.md)
 * [Thinning out obsolete snapshots](Thinner.md)
 * [Handling ZFS encryption](Encryption.md)
