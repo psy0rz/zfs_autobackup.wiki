@@ -1,5 +1,3 @@
-# Common problems
-
 These are some common ZFS problems you might encounter.
 
 > It keeps asking for my SSH password
