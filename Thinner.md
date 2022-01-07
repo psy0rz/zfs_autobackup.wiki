@@ -31,7 +31,15 @@ The format of the other rules is: `<Interval><TTL>`.
 Since this might sound very complicated, the `--verbose` option will show you what it all means:
 
 ```console
-...
+[root@backup ~]# zfs-autobackup --verbose offsite1 --keep-source=10,1d1w,1w1m,1m1y
+  zfs-autobackup v3.1.1 - (c)2021 E.H.Eefting (edwin@datux.nl)
+  
+  Selecting dataset property : autobackup:offsite1
+  Snapshot format            : offsite1-%Y%m%d%H%M%S
+  Hold name                  : zfs_autobackup:offsite1
+  
+  #### Source settings
+  [Source] Datasets are local
   [Source] Keep the last 10 snapshots.
   [Source] Keep every 1 day, delete after 1 week.
   [Source] Keep every 1 week, delete after 1 month.
