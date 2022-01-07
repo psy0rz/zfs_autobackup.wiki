@@ -2,7 +2,6 @@ Look at the [README.md](../blob/master/README.md) for the introduction.
 
 # Getting started
 
-***Wiki is currently being build***
 ## Installation
 
 You only need to install zfs-autobackup on the side that initiates the backup. The other side doesnt need any extra configration.
@@ -220,6 +219,7 @@ root@ws1:~# zfs-autobackup test --verbose
 This also allows you to make several snapshots during the day, but only backup the data at night when the server is not busy.
 
 **Note**: In this mode it doesnt take a specified target-schedule into account when thinning, it only knows a snapshot is the common snapshot by looking at the holds. So make sure your source-schedule keeps the snapshots you still want to transfer at a later point.
+
 ### Specifying ssh port or options
 
 The correct way to do this is by creating ~/.ssh/config:
