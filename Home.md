@@ -169,7 +169,7 @@ Its also possible to let a server push its backup to the backup-server. However 
 
 Now every time you run the command, zfs-autobackup will create a new snapshot and replicate your data.
 
-Older snapshots will eventually be deleted, depending on the `--keep-source` and `--keep-target` settings. The defaults are shown above under the 'Settings summary'. Look at [Thinner](Thinner.md) for more info.
+Older snapshots will eventually be deleted, depending on the `--keep-source` and `--keep-target` settings. The defaults are shown above under the 'Settings summary'. Look at [Thinner](Thinner) for more info.
 
 Once you've got the correct settings for your situation, you can just store the command in a cronjob.
 
