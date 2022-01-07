@@ -1,5 +1,7 @@
 zfs-autobackup:
-* [Getting started]()
+
+* [Introduction](../blob/master/README.md)
+* [Getting started](Home)
 * [Performance tips (recommended)](Performance%20tips)
 * [Common problems and errors](Common%20problems)
 * [Thinning out obsolete snapshots](Thinner)
