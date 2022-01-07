@@ -1,4 +1,4 @@
-# Thinning out obsolete snapshots
+## Thinning out obsolete snapshots
 
 The thinner is the thing that destroys old snapshots on the source and target.
 
