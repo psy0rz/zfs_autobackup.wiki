@@ -1,0 +1,31 @@
+## Common problems you might encounter
+
+> It keeps asking for my SSH password
+
+You forgot to setup automatic login via SSH keys, look in the example how to do this.
+
+> cannot receive incremental stream: invalid backup stream
+
+This usually means you've created a new snapshot on the target side during a backup. If you restart zfs-autobackup, it will automaticly abort the invalid partially received snapshot and start over.
+
+> cannot receive incremental stream: destination has been modified since most recent snapshot
+
+This means files have been modified on the target side somehow. 
+
+You can use --rollback to automaticly rollback such changes. Also try destroying the target dataset and using --clear-mountpoint on the next run. This way it wont get mounted.
+
+> internal error: Invalid argument
+
+In some cases (Linux -> FreeBSD) this means certain properties are not fully supported on the target system.
+
+Try using something like: --filter-properties xattr or --ignore-transfer-errors. 
+
+>  zfs receive fails, but snapshot seems to be received successful.
+
+This happens if you transfer between different Operating systems/zfs versions or feature sets.
+
+Try using the --ignore-transfer-errors option. This will ignore the error. It will still check if the snapshot is actually received correctly.
+
+> cannot receive incremental stream: kernel modules must be upgraded to receive this stream.
+
+This happens if you forget to use --encrypt, while the target datasets are already encrypted. (Very strange error message indeed)
