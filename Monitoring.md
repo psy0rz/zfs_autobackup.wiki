@@ -10,8 +10,9 @@ On completion, zfs-autobackup returns an exit code:
 
 Without `--verbose` or `--debug`, zfs-autobackup only echos (zfs) errors and warnings to stderr. Complete silence means everything is fine.
 
-If it detects a tty it will output progress updates to stdout.
+So if you stick it in a crontab it should only mail you if something is wrong.
 
+If it detects a tty it will output progress updates to stdout.
 
 ## Monitoring example with Zabbix-jobs
 
