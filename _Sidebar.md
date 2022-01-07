@@ -8,3 +8,5 @@ zfs-autobackup:
 * [Handling ZFS encryption](Encryption)
 * [Transfer buffering, compression and rate limiting.](Piping)
 * [Custom Pre- and post-snapshot commands](PrePost)
+* [Monitoring](Monitoring)
+
