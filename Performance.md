@@ -1,6 +1,6 @@
 ## Performance tips
 
-If you have a large number of datasets its important to keep the following tips in mind.
+If you have a large number of datasets or snapshots its important to keep the following tips in mind.
 ## Speeding up SSH
 
 You can make your ssh connections persistent and greatly speed up zfs-autobackup:
