@@ -3,9 +3,9 @@
 In normal operation, datasets are transferred unaltered:
 
 * Source datasets that are encrypted will be send over as such and stay encrypted at the target side. (In ZFS this is called raw-mode) You dont need keys at the target side if you dont want to access the data.
-* Source datasets that are plain will stay that way on the target. (Even if the specified target-path IS encrypted.) 
+* Source datasets that are plain will stay that way on the target. (Even if the specified target-path IS encrypted.)
 
-Basically you dont have to do anything or worry about anything. 
+Basically you dont have to do anything or worry about anything.
 
 ## Decrypting/encrypting
 
@@ -21,8 +21,6 @@ Note 2: Decide what you want at an early stage: If you change the --encrypt or -
 
 ## Some common errors while using zfs encryption
 
-```
-cannot receive incremental stream: kernel modules must be upgraded to receive this stream.
-```
+> cannot receive incremental stream: kernel modules must be upgraded to receive this stream.
 
-This happens if you forget to use --encrypt, while the target datasets are already encrypted. (Very strange error message indeed)
+This happens if you forget to use `--encrypt`, while the target datasets are already encrypted. A very strange error message indeed.
