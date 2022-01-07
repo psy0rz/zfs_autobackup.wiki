@@ -1,6 +1,6 @@
 zfs-autobackup:
 
-* [Introduction](../blob/master/README.md)
+* [Introduction (README.md)](../blob/master/README.md)
 * [Getting started](Home)
 * [Performance tips (recommended)](Performance)
 * [Common problems and errors](Problems)

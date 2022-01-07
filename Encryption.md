@@ -1,4 +1,4 @@
-How does zfs-autobackup handle encryption?
+## How does zfs-autobackup handle encryption?
 
 In normal operation, datasets are transferred unaltered:
 
