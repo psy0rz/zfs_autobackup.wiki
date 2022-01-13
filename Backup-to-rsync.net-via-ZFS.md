@@ -49,6 +49,7 @@ Select the filesystems that your want to backup:
 
 ### Start actual backup
 
+```console
 [root@pve1 ~]# zfs-autobackup -v --ssh-target root@xxxxx.rsync.net rsyncnet data1
   zfs-autobackup v3.1.1 - (c)2021 E.H.Eefting (edwin@datux.nl)
   
