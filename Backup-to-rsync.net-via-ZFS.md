@@ -4,7 +4,7 @@ This tutorial will show you how to use it.
 
 ## Basic backup
 
-We start with the basics and then show talk about security considerations and encryption.
+We'll start with the basics and then talk about security considerations and encryption.
 
 ### Setup ssh keys
 
