@@ -11,6 +11,6 @@ zfs-autobackup:
 * [Monitoring](Monitoring)
 
 Examples:
-* [Proxmox cluster backups](Example%20Proxmox.md)
-* [Backup to rsync.net](Backup-to-rsync.net-via-ZFS.md)
+* [Proxmox cluster backups](Example%20Proxmox)
+* [Backup to rsync.net](Backup-to-rsync.net-via-ZFS)
 
