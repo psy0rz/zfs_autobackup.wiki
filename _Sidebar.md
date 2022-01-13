@@ -9,5 +9,8 @@ zfs-autobackup:
 * [Transfer buffering, compression and rate limiting.](Piping)
 * [Custom Pre- and post-snapshot commands](PrePost)
 * [Monitoring](Monitoring)
-* [Proxmox Example](Example%20Proxmox.md)
+
+Examples:
+* [Proxmox cluster backups](Example%20Proxmox.md)
+* [Backup to rsync.net](howto-Backup-to-rsync.net-via-ZFS.md)
 
