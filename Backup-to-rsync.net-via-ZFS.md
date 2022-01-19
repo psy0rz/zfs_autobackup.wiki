@@ -97,7 +97,7 @@ Although rsync.net is a very professional and trustworthy company, i still will 
 * The rsync staff can login to your VM to for support reasons, so this means they can easily access your data. Even if you use encryption, as long as the key is loaded on the target they could access your data.
 * You are offcourse allowed to deny them access by removing their ssh key. 
 * To make absolutely sure your data is safe without denying anyone access, you should encrypt your data on the source side. (on your server) This will be send over in encrypted form to rsync.net
-* Also look at [How zfs-autobackup handles encryption](/wiki/Encryption)
+* Also look at [How zfs-autobackup handles encryption](Encryption)
 
 
 ### Crypto ware
