@@ -13,7 +13,6 @@ zfs-autobackup:
 Examples:
 * [Proxmox cluster backups](Example%20Proxmox)
 * [Backup to rsync.net](Backup-to-rsync.net-via-ZFS)
-
 * [Setting up development environment](Development)
 
 
