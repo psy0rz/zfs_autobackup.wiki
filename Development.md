@@ -29,7 +29,7 @@ ZfsAutoverify.py v3.2-alpha1 - (c)2021 E.H.Eefting (edwin@datux.nl)
 
 ## Automated test suites
 
-zfs-autobackup is a test driven design process, usually i start with creating the test and then writing the code.
+I'm using a test driven design process, usually i start with creating the test and then writing the code.
 
 The tests run against actual zfs commands and create a lot of temporary pools via loopback-images in the /tmp dir. Therefore the tests need root to run.
 
