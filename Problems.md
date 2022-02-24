@@ -1,10 +1,10 @@
-## Common problems you might encounter
+# Common problems you might encounter
 
 ## It keeps asking for my SSH password
 
 You forgot to setup automatic login via SSH keys, look in the example how to do this.
 
-## cannot receive incremental stream: invalid backup stream
+### cannot receive incremental stream: invalid backup stream
 
 This usually means you've created a new snapshot on the target side during a backup. If you restart zfs-autobackup, it will automaticly abort the invalid partially received snapshot and start over.
 
