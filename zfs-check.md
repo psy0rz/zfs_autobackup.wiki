@@ -81,6 +81,15 @@ run/samba/msg.lock/6124	0	d6b22ab7ca0ac99d3d74eb58499ccfd2fc85c426
 ...
 ```
 
+## Using it to compare a remote and local ZFS dataset
+
+You can use it via a simple SSH pipe to compare to datasets:
+```shell
+[root@pve1 ~]# zfs-check rpool/data/vm-101-disk-0@offsite-20220308020453 | ssh backupserver1 "zfs-check backup/pve1/rpool/data/vm-101-disk-0@offsite-20220308020453 --check"
+
+```
+
+
 
 
 
