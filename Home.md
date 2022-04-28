@@ -206,7 +206,7 @@ If you wish to do a push backup, then you would setup the SSH keys the other way
 
 It also possible to use a 3rd server that pulls backups from the source and pushes the data to the target server via 1 stream. This way the source and target server wont have to be able to reach each other. If one server gets hacked, they cant access the other server.
 
-To do this, you have to install zfs-autobackup on a 3rd server and use both --ssh-source and --ssh-target to specify the other servers.
+To do this, you have to install zfs-autobackup on a 3rd server and use both `--ssh-source` and `--ssh-target` to specify the other servers.
 
 ### Automatic backups
 
