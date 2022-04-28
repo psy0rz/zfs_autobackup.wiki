@@ -202,6 +202,10 @@ With a push backup, the source machine will have root access to the target machi
 
 If you wish to do a push backup, then you would setup the SSH keys the other way around and use the `--ssh-target` parameter on the source machine.
 
+#### Pull+push (zero trust)
+
+It also possible to use a 3rd server that pulls backups from the source and pushes the data to the target server via 1 stream. This way the source and target server wont have to be able to reach each other. If one server gets hacked, they cant access the other server.
+
 ### Automatic backups
 
 Now every time you run the command, zfs-autobackup will create a new snapshot and replicate your data.
