@@ -34,7 +34,7 @@ This happens if you forget to use --encrypt, while the target datasets are alrea
 
 ## "dataset is busy"
 
-If you try to destroy a snapshot and it busy, there might be multiple reasons, but dont forget to check if the snapshot has holds with:
+If you try to destroy a snapshot and its busy, there might be multiple reasons, but dont forget to check if the snapshot has holds with:
 
 > zfs holds `zpool/fs1@snapshot1`
 
