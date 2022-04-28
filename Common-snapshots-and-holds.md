@@ -4,6 +4,8 @@
 
 If you're new to ZFS these terms can be quite confusing. Whats going on?
 
+**TLDR:** never use --no-holds
+
 ## Common snapshots
 
 ZFS can do incremental transfers via snapshots. It does this very efficiently by sending over the differences between two snapshots. 
