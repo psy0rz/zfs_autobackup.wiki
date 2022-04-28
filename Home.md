@@ -244,6 +244,8 @@ To do this, simply omit the target-path, as follows:
 
 Only use this if you don't want to make any backup at all, or if a target isn't reachable during the snapshotting phase.
 
+If you have offline backups, checkout [[Common-snapshots-and-holds]]
+
 ### Specifying ssh port or options
 
 The correct way to do this is by creating ~/.ssh/config:
