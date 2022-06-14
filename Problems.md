@@ -44,6 +44,8 @@ Use --no-holds in zfs-autobackup if you dont want to use holds.
 
 ## Other problems
 
-Feel free to ask questions about zfs-autobackup on our issue tracker at https://github.com/psy0rz/zfs_autobackup/issues
+ * Feel free to ask questions about zfs-autobackup here: https://github.com/psy0rz/zfs_autobackup/discussions
 
-For more general questions go to the excellent subreddit at https://reddit.com/r/zfs
+ * If you found a bug or want to request a feature: https://github.com/psy0rz/zfs_autobackup/issues
+
+ * For more general questions go to the excellent subreddit at https://reddit.com/r/zfs
