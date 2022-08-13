@@ -115,7 +115,7 @@ rpool/tmp                 autobackup:offsite1  false                local
 The ```autobackup``` property can have 3 values:
  * ```true```: Backup the dataset and all its children .
  * ```false```: Don't backup the dataset and all its children. (Used to exclude certain datasets.)
- * ```child```: Only backup the children off the dataset, not the dataset itself.
+ * ```child```: Only backup the children of the dataset, not the dataset itself.
 
 (Note: Only use the ```zfs``` command to set these properties.  Do not use the ```zpool``` command.)
 
