@@ -112,7 +112,7 @@ rpool/data/vm-101-disk-0  autobackup:offsite1  true                 inherited fr
 rpool/tmp                 autobackup:offsite1  false                local
 ```
 
-The ```autobackup``` property can have 3 values:
+The ```autobackup``` property can have these values:
  * ```true```: Backup the dataset and all its children.
  * ```false```: Don't backup the dataset and all its children. (Exclude the dataset)
  * ```child```: Only backup the children of the dataset, not the dataset itself. 
