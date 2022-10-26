@@ -43,6 +43,8 @@ I use the following backup script on the backup server.
 
 Adjust the variables HOSTS TARGET and NAME to your needs.
 
+Remember, if you need specific ssh-settings, use ~/.ssh/config. 
+
 ```shell
 #!/bin/bash
 
