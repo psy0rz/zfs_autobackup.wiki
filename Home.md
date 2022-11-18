@@ -247,6 +247,8 @@ And this on weekend days:
 
 > zfs-autobackup -v --ssh-source pve01 offsite1 data/backup/pve01
 
+You can also create the snapshots in offline mode by using zfs-autobackup as a snapshot tool. This way the snapshots will still be created on the source, even if there is no internet connection.
+
 ## Use as snapshot tool
 
 You can use zfs-autobackup as a standalone snapshot tool.
