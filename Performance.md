@@ -1,6 +1,6 @@
 ## Performance tips
 
-Depending on your situations, these performance tips may help a lot.
+Depending on your situation, these performance tips may help a lot.
 
 ## Speeding up SSH
 
