@@ -30,6 +30,10 @@ On older machines you might have to use easy_install:
 [root@server ~]# easy_install zfs-autobackup
 ```
 
+### Using the sources
+
+If you dont want to install zfs-autobackup, or want to make some changes to the code, look at [Development](Development)
+
 ## Example
 
 In this example, a machine called `backup` is going to create and pull backup snapshots from a machine called `pve01`.
