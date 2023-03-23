@@ -61,4 +61,4 @@ decompression | custom recv pipes | buffer | zfs recv
 
 The buffer on the receiving side is only added if its on a different host.
 
-Also zfs-autobackup will warn you if you do something useless, like using --compress for local transfers.
+Also zfs-autobackup will warn you if you do something useless, like using --compress for local transfers on the same host.
