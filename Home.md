@@ -303,7 +303,6 @@ After that you can rename the disk image from the temporary location to the loca
 
 ## More information
 
-* [Introduction (README.md)](../blob/master/README.md)
 * [Performance tips (recommended)](Performance)
 * [Common problems and errors](Problems)
 * [Thinning out obsolete snapshots](Thinner)
