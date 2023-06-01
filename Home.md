@@ -293,6 +293,8 @@ You CAN use the same backup name to transfer data to multiple targets. However i
 
 One way to do this is to make adjust the --keep-source option or to make sure the backups run at a close enough interval.
 
+However: To prevent confusion, and to be more flexible, I would advise to always use different and clear to distinguish names. e.g.: autobackup:offsite and autobackup:local for example.
+
 ## Tips
 
 * Use ```--debug``` if something goes wrong and you want to see the commands that are executed. This will also stop at the first error.
