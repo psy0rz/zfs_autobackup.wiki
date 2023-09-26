@@ -46,6 +46,7 @@ You can make zfs-autobackup use less commands and IO per snapshot transfer by:
 
 * `--no-holds`: to prevent the hold/release commands.
 * `--allow-empty`: to prevent commands to figure out if a snapshot would be empty.
+* `--no-guid-check`: dont check if common snapshots have the same guid.
 
 ## Disable progress (ZFS bug)
 
