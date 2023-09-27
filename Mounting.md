@@ -66,7 +66,7 @@ After this you will have to use the `--rollback` option once to remove all the c
 These are some workarounds if cant use the method above, but they are not a perfect solution:
 
 * Create the needed directories on the source side.
-* Just use `--rollback` (or `--force`) all the time. This is kind of ugly and will confuse mountpoints as give various problems.
+* Just use `--rollback` (or `--force`) all the time. This is kind of ugly and will confuse mountpoints and give various problems.
 * Set the `readonly=on` property on the target dataset. This prevents modification, but doesn't allow you to mount some datasets.
 * Manualy change the mountpoint of a target dataset to something like /mnt.
 
