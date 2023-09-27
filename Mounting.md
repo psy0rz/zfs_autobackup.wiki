@@ -1,5 +1,7 @@
 ## Mounting ZFS datasets
 
+TLDR: Always use `--clear-mountpoint`
+
 When a target dataset is mounted, in some cases ZFS might modify a parent dataset. 
 
 On the next backup run you'll get this dreaded message:
