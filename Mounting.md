@@ -1,6 +1,6 @@
 ## Mounting ZFS datasets
 
-TLDR: Always use `--clear-mountpoint`
+TLDR: Always use `--clear-mountpoint` unless you have good reasons not to.
 
 When a target dataset is mounted, in some cases ZFS might modify a parent dataset. 
 
