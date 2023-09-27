@@ -63,7 +63,7 @@ After this you will have to use the `--rollback` option once to remove all the c
 
 ### Workarounds
 
-These are some workarounds, but they are not a perfect solution:
+These are some workarounds if cant use the method above, but they are not a perfect solution:
 
 * Create the needed directories on the source side.
 * Just use `--rollback` (or `--force`) all the time. This is kind of ugly and will confuse mountpoints as give various problems.
