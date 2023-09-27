@@ -1,4 +1,4 @@
-rsync.net has accounts with actual full ZFS support. Since its basically a VM with full root access, you can use all the features you need
+rsync.net has accounts with actual full ZFS support. Note that "A Special "zfs send Capable" Account is Required. (Its basically a VM with full root access)
 
 See https://www.rsync.net/products/zfsintro.html .
 
@@ -10,7 +10,7 @@ We'll start with the basics and then talk about security considerations and encr
 
 ### Setup ssh keys
 
-To make sure your server can login via ssh automaticly:
+To make sure your server can login via ssh automatically:
 
 ```console
 [root@pve1 ~]# ssh-copy-id root@xxxxx.rsync.net
