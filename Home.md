@@ -131,7 +131,7 @@ The ```autobackup``` property can have these values:
 Run the script on the backup machine and pull the data from the source machine specified by ```--ssh-source```.
 
 ```console
-[root@backup ~]# zfs-autobackup -v --ssh-source pve01 offsite1 data/backup/pve01
+[root@backup ~]# zfs-autobackup -v --clear-mountpoint --ssh-source pve01 offsite1 data/backup/pve01
   zfs-autobackup v3.1.1 - (c)2021 E.H.Eefting (edwin@datux.nl)
   
   Selecting dataset property : autobackup:offsite1
