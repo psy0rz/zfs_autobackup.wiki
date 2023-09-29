@@ -126,6 +126,11 @@ The ```autobackup``` property can have these values:
 
 (Note: Only use the ```zfs``` command to set these properties.  Do not use the ```zpool``` command.)
 
+To **remove** the property completely, use:
+```console
+zfs inherit autobackup:offsite1 rpool
+```
+
 ### Running zfs-autobackup
 
 Run the script on the backup machine and pull the data from the source machine specified by ```--ssh-source```.
