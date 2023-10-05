@@ -12,7 +12,7 @@ On the next backup run you'll get this dreaded message:
 
 If you then proceed to use `--rollback` or `--force` things might get weird:  ZFS will yank away the underlying directory, while its still mounted. If you use `ls` on a folder you wont see the mountpoint, but you can still access it.
 
-(In version 3.3 of zfs-autobackup this will seem to be more prominent, because mounting has improved. Normally this problem would happen later after you reboot or zfs mount -a)
+**In version 3.3 of zfs-autobackup this will seem to be more prominent, because mounting has improved. Normally this problem would happen later after you reboot or zfs mount -a**
 
 ### Possible causes
 
