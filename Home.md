@@ -32,7 +32,7 @@ On older machines you might have to use easy_install:
 
 ### Using the sources
 
-If you dont want to install zfs-autobackup, or want to make some changes to the code, look at [Development](Development)
+If you don't want to install zfs-autobackup, or want to make some changes to the code, look at [Development](Development)
 
 ## Example
 
