@@ -170,3 +170,20 @@ The handling of those is described [here](Thinner#destroying-missing-datasets) (
 ## Thinner
 
 The thinner decides when a snapshot is obsolete. Look at [Thinner](Thinner) for more info. (`--keep-source` and `--keep-target`)
+
+
+## Running without root
+
+In order to run zfs-autobackup without root permissions, you'll need to set a few ZFS permissions. The permissions required differ for receiving and sending.
+
+On the machine you want to sync the dataset from, you'll need the send, hold, mount, snapshot, and destroy permissions. You can apply them like so:
+
+```console
+root@source:~# zfs allow -u localuser mount,send,hold,snapshot,destroy rpool
+```
+
+On the receiving side, you will need the compression, mountpoint, create, mount, receive, rollback and destroy permissions:
+
+```console
+root@target:~# zfs allow -u remoteuser compression,mountpoint,create,mount,receive,rollback,destroy tank/backups/rpool
+```
