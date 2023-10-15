@@ -118,7 +118,7 @@ If the target dataset already exists:
 * We determine a list of incompatible snapshots that are in the way. (after our common snapshot)
 * If there isn't a valid common snapshot, this dataset fails and we continue with the next one.
 
-We determine which snapshots are kept and which ones can be destroyed by the [Thinner](Thinner) once the sync is complete. Note that only our own snapshots (according to --snapshot-format), are considered for deletion.
+We determine which snapshots are kept and which ones can be destroyed by the [Thinner](Thinner). Note that only our own snapshots (matching the `--snapshot-format`), are considered for deletion.
 
 If `--no-thinning` is used, this list of obsolete snapshots will always be empty.
 

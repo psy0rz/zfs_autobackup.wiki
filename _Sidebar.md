@@ -2,6 +2,7 @@ zfs-autobackup:
 
 * [Introduction (README.md)](../blob/master/README.md)
 * [Getting started](Home)
+* [Full manual](Manual)
 * [Mounting backup datasets](Mounting)
 * [Performance tips (recommended)](Performance)
 * [Common problems and errors](Problems)
