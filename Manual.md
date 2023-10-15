@@ -100,7 +100,7 @@ If `--no-thinning` is used, this list of obsolete snapshots will always be empty
 
 ### Pre-clean
 
-Which the plan in hand, we destroy snapshots that are no longer needed on source or target right away, to safe space during sync. (Unless `--no-thinning`)
+With the plan in hand, we destroy snapshots that are no longer needed on source or target right away, to safe space during sync. (Unless `--no-thinning`)
 
 ### Destroy incompatible snapshots
 
@@ -133,7 +133,10 @@ The final step is described [here](Thinner#destroying-missing-datasets) (`--dest
 
 
 
-#################
+(This page is still work in progress, come back later)
+
+```
+################# WIP TODO:
 
   
 
@@ -188,3 +191,4 @@ Thinner options:
 
 Full manual at: <https://github.com/psy0rz/zfs_autobackup>
 psy@ws2:~/zfs_autobackup$
+``````
