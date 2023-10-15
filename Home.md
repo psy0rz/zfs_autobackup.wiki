@@ -279,6 +279,10 @@ Only use this if you don't want to make any backup at all, or if a target isn't 
 
 If you have offline backups, checkout [[Common-snapshots-and-holds]]
 
+## Use alongside other snapshot tools
+
+zfs-autobackup can happily co-exist on the same system as other ZFS snapshot tools such as zfs-auto-snapshot if you are already using one. zfs-autobackup will not thin any manually created snapshots or those created by other snapshot tools, it will only thin its own shapshots if you use its `--keep-source` or `--keep-target` options.
+
 ## Specifying ssh port or options
 
 The correct way to do this is by creating ~/.ssh/config:
