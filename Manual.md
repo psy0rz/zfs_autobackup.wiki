@@ -97,7 +97,9 @@ More info [here](PrePost).
 
 ### Skipping conditions
 
-Snapshot creation can be skipped for a dataset, under certain conditions:
+Snapshot creation will be skipped for datasets that have no changes since the last snapshot.
+
+This can be controlled by:
 * `--min-change BYTES`: Only create snapshot if enough bytes have changed. (default 1)
 * `--allow-empty`: If nothing has changed, still create empty snapshots. (Same as --min-change=0)
 
