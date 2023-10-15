@@ -6,7 +6,7 @@ Look at the [README.md](../blob/master/README.md) for the introduction.
 
 zfs-autobackup creates ZFS snapshots on a "source" machine and then replicates those snapshots to a "target" machine via SSH.
 
-zfs-autobackup may be installed on either the source machine or the target machine.  (Installing on both is unnecessary.)
+zfs-autobackup may be installed on either the source machine or the target machine, installing it on both is unnecessary.
 
 When installed on the source, zfs-autobackup will push snapshots to the target.  When installed on the target, zfs-autobackup will pull snapshots from the source.
 
