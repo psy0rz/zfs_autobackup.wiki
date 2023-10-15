@@ -1,6 +1,6 @@
-## Reference manual
-
 If you're new to zfs-autobackup it might be better the [Getting started](Home) page first.
+
+## Reference manual
 
 zfs-autobackup has multiple steps it goes through. This manual will describe each step and their relevant options.
 
