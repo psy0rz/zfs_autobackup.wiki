@@ -16,7 +16,7 @@ The only required parameter is `BACKUP-NAME`.
 
 zfs-autobackup has safe defaults for use as a backup tool. This means:
 
-* Preserving all the dataset properties. (which sometimes gets in the way, see [Mounting](Mounting.md))
+* Preserving all the dataset properties. (which sometimes gets in the way, see [Mounting](Mounting))
 * Preserving the full dataset paths. 
 * Only do stuff with snapshots that match our own format. (ignore the rest)
 * Not rolling back or forcing anything.
