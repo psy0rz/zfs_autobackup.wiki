@@ -200,7 +200,7 @@ If you want your source and target structure to look exactly the same, you have 
 * Select the whole source-pool. In this case: `zfs set autobackup:offsite1=true rpool`
 * Use `--strip-path=1`
 * Specify target-pool as target-path. In this case: `data`
-* You may need to use `--force` option the first time to overwrite the existing target pool. (New in v3.1.2). It is recommended you try with `--test` and without `--force` first.
+* You may need to use `--force` option the first time to overwrite the existing target pool.  It is recommended you try with `--test` and without `--force` first (New in v3.1.2).
 
 ### Pull or push?
 
