@@ -21,7 +21,7 @@ The only required parameter is `BACKUP-NAME`.
 zfs-autobackup uses safe defaults such as:
 
 * Preserving all dataset properties.  This can have its drawbacks to, for example [Mounting](Mounting)
-* Preserving full dataset paths. 
+* Preserving full dataset paths. Look [Home#stripping-the-path](here) how to change that.
 * Only modify snapshots that match the zfs-autobackup format.
 * Not rolling back or forcing anything.
 * Checking everything, failing early and in a verbose manner.
