@@ -127,7 +127,7 @@ If `--no-thinning` is used, this list of obsolete snapshots will always be empty
 
 ### Step 3.2: Pre-clean
 
-After planning, providing `--no-thinning` isn't used, we destroy obsolete snapshots on the source and target to save space during sync.
+After planning, provided `--no-thinning` isn't used, we destroy obsolete snapshots on the source and target to save space during sync.
 
 ### Step 3.3: Destroy incompatible snapshots
 
