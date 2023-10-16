@@ -32,7 +32,7 @@ Keeping this in mind can help make more sense of the options described here: mos
 
 ## Common options
 
-(you probably already know these from the Getting started guide)
+You probably already know these from the Getting started guide, move on to the next chapter in that case.
 
 ### Testing and debugging
 
