@@ -1,9 +1,11 @@
 
 ## Reference manual
 
-If you're new to zfs-autobackup you should read the [Getting started](Home) page first.
+If you're new to zfs-autobackup you should read the [Getting started](Home) page first. It shows you how to get things done.
 
-zfs-autobackup has multiple steps it goes through. This manual will describe each step and their relevant options.
+Then read this full manual to understand how zfs-autobackup works, and what all the options are doing. 
+
+Both guides are complementary.
 
 ### Usage
 
