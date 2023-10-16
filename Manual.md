@@ -29,7 +29,12 @@ zfs-autobackup uses safe defaults such as:
 
 Keeping this in mind can help make more sense of the options described here: most of the options are to modify these safe defaults.
 
-## Testing and debugging
+
+## Common options
+
+(you probably already know these from the Getting started guide)
+
+### Testing and debugging
 
 It's recommended to always use `--verbose` or `-v` to see whats going on. It makes debugging easier.
 
@@ -39,7 +44,7 @@ If you encounter a problem and want to see the exact ZFS commands, use `--debug`
 
 Note that debug mode will abort on the first failed dataset, and show a stacktrace so it's not recommended for use in production.
 
-## SSH source and target options
+### SSH source and target options
 
 zfs-autobackup can be used locally or remotely via ssh.
 
