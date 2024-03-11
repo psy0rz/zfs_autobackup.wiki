@@ -151,6 +151,12 @@ If you dont specify a source or target host, zfs-autobackup will operate locally
 
 Things like different ssh-ports should be configured in your `~/.ssh/config file`. (Or the one specified with `--ssh-config CONFIG-FILE`)
 
+# Backup procedure
+
+zfs-autobackup always performs its operations in a certain order.
+
+All these steps are described here:
+
 ## Step 1: Selecting
 
 This step selects the datasets that are part of the run.
