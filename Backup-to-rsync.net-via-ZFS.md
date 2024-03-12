@@ -90,12 +90,14 @@ Select the filesystems that your want to backup:
 
 The backup VM is just a dedicated VM with you as the only user.
 
+(Note that these considerations are the same for any cloud provider, not just rsync.net)
+
 ### Cloud provider 
 
 Although rsync.net is a very professional and trustworthy company, i still will layout the security implications and how you can mitigate some of them with ZFS encryption:
 
-* The rsync staff can login to your VM to for support reasons, so this means they can easily access your data. Even if you use encryption, as long as the key is loaded on the target they could access your data.
-* You are offcourse allowed to deny them access by removing their ssh key. 
+* The rsync staff can login to your VM to for support reasons, so this means they can easily access your data. Even if you use encryption, as long as the key is loaded on the target they could theoretically access your data.
+* You are of course allowed to deny them access by removing their ssh key. 
 * To make absolutely sure your data is safe without denying anyone access, you should encrypt your data on the source side. (on your server) This will be send over in encrypted form to rsync.net
 * Also look at [How zfs-autobackup handles encryption](Encryption)
 
@@ -106,4 +108,12 @@ Although rsync.net is a very professional and trustworthy company, i still will 
 * You can actually let the rsync.net server login to your server and pull the backup. 
 * In case of a pull-backup, your attack surface is bigger: Anyone with access to your rsync.net VM could access your server as well. But cryptoware on your server can never access the backups.
 
+
+## Upgrading
+
+When it's time to upgrade to a new FreeBSD version, the staff will contact you and can re-image your machine for you. 
+
+All the data stays intact since its on a seperate disk. 
+
+They will also migrate a few important files like .ssh/authorized_keys
 
