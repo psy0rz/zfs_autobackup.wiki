@@ -117,3 +117,8 @@ All the data stays intact since its on a seperate disk.
 
 They will also migrate a few important files like .ssh/authorized_keys
 
+## Conclusion
+
+After 2 years of testing i can say rsync.net is a very good solution for offsite ZFS backups.
+
+
