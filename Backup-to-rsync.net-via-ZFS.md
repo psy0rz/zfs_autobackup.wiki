@@ -122,3 +122,4 @@ They will also migrate a few important files like .ssh/authorized_keys
 After 2 years of testing i can say rsync.net is a very good solution for offsite ZFS backups.
 
 
+Note: After i've created this page and did the testing, rsync.net decided to let me keep the account as a way of sponsorship. Thanks :)
