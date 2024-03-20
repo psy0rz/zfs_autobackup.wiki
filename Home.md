@@ -341,3 +341,5 @@ Or jump to:
 * [Custom Pre- and post-snapshot commands](PrePost)
 * [Monitoring](Monitoring)
 * [Proxmox Example](Example%20Proxmox.md)
+
+If you like Alpine linux and want to use it with ZFS, checkout my other project: https://github.com/psy0rz/alpinebox
