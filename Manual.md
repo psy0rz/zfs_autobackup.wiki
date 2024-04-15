@@ -286,16 +286,16 @@ The thinner decides when a snapshot is obsolete. Look at [Thinner](Thinner) for 
 
 In order to run zfs-autobackup without root permissions, you'll need to set a few ZFS permissions. The permissions required differ for receiving and sending.
 
-On the machine you want to sync the dataset from, you'll need the send, hold, mount, snapshot, and destroy permissions. You can apply them like so:
+On the machine you want to sync the dataset from, you'll need these permissions:
 
 ```console
-root@source:~# zfs allow -u localuser mount,send,hold,snapshot,destroy rpool
+root@source:~# zfs allow -u localuser mount,send,hold,snapshot,destroy,release rpool
 ```
 
-On the receiving side, you will need the compression, mountpoint, create, mount, receive, rollback and destroy permissions:
+On the receiving side, you need these:
 
 ```console
-root@target:~# zfs allow -u remoteuser compression,mountpoint,create,mount,receive,rollback,destroy tank/backups/rpool
+root@target:~# zfs allow -u remoteuser compression,mountpoint,create,mount,receive,rollback,destroy,release tank/backups/rpool
 ```
 
 Depending on your use-case, you can always try to restrict these permissions further.
