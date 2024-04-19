@@ -27,8 +27,9 @@ To install the latest beta version add the `--pre` option.
 For more modern distributions it might be best to use pipx:
 ```console
 [root@server ~]# pipx install zfs-autobackup
-
 ```
+
+To install the latest beta version add `--pip-args=--pre` option.
 
 ### Using easy_install
 
