@@ -22,6 +22,14 @@ The above command can also be used to upgrade zfs-autobackup to the newest stabl
 
 To install the latest beta version add the `--pre` option.
 
+### Using pipx
+
+For more modern distributions it might be best to use pipx:
+```console
+[root@server ~]# pipx install zfs-autobackup
+
+```
+
 ### Using easy_install
 
 On older machines you might have to use easy_install:
