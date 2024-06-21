@@ -295,7 +295,7 @@ root@source:~# zfs allow -u localuser mount,send,hold,snapshot,destroy,release r
 On the receiving side, you need these:
 
 ```console
-root@target:~# zfs allow -u remoteuser compression,mountpoint,create,mount,receive,rollback,destroy,release tank/backups/rpool
+root@target:~# zfs allow -u remoteuser compression,mountpoint,create,mount,receive,rollback,destroy,release,hold,userprop tank/backups/rpool
 ```
 
 Depending on your use-case, you can always try to restrict these permissions further.
