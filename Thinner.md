@@ -8,6 +8,14 @@ Another advantage is if your backup has failed for a longer time: It might have 
 
 Note that the thinner will ONLY destroy snapshots that are matching the naming pattern of zfs-autobackup. (`--snapshot-format`) If you use `--other-snapshots`, it wont destroy those snapshots after replicating them to the target.
 
+## Which snapshots is it operating on?
+
+A snapshot name should match `--snapshot-format` to be considered for deletion.
+
+This means that:
+* On the source, only snapshots on datasets that are **selected** are considered.
+* On the target, **all** snapshots are considered recursively. 
+
 ## Thinning schedule
 
 The thinning schedule is specified via the `--keep-source=...` and `--keep-target=...` parameters.
