@@ -6,11 +6,9 @@ The thinner operates "stateless": There is nothing in the name or properties of 
 
 Another advantage is if your backup has failed for a longer time: It might have "missed" your monthly backup date, but the thinner then still holds the snapshot thats closest to the intended target date. 
 
-Note that the thinner will ONLY destroy snapshots that are matching the naming pattern of zfs-autobackup. (`--snapshot-format`) If you use `--other-snapshots`, it wont destroy those snapshots after replicating them to the target.
-
 ## Which snapshots is it operating on?
 
-A snapshot name should match `--snapshot-format` to be considered for deletion.
+A snapshot name should match `--snapshot-format` to be considered for deletion. 
 
 This means that:
 * On the source, only snapshots on datasets that are **selected** are considered.
