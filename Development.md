@@ -81,14 +81,14 @@ Since running the whole suite takes long, you can run one test like this:
 test_verify (test_verify.TestZfsEncryption) ... Preparing zfs filesystems...
 ```
 
-### Automaticly run test on save
+## Running directly from editor
 
-I use `entr` for this:
+You need a trick to run all the stuff as root, but still having the advantage of running the tests from the editor.
 
-```console
-root@ws1:/home/psy/zfs_autobackup# find zfs_autobackup/ | entr -r ./tests/run_test test_verify.py
+Just create a venv as you normally would, but then replace the python symlink with a copy of the binary and do this:
+```
+user@host:~/zfs_autobackup/venv/bin$ sudo chown root:root python
+user@host:~/zfs_autobackup/venv/bin$ sudo chmod 4755 python
 ```
 
-This will reexecute the specified test each time you save the files in your editor.
-
-
+This has obvious security implications of course.
