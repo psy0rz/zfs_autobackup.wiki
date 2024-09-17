@@ -91,4 +91,4 @@ user@host:~/zfs_autobackup/venv/bin$ sudo chown root:root python
 user@host:~/zfs_autobackup/venv/bin$ sudo chmod 4755 python
 ```
 
-This has obvious security implications of course.
+This has obvious security implications of course, but so far this seems to be the best way to do it. 
