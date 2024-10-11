@@ -267,10 +267,8 @@ Some cron daemons prevent parallel jobs automatically, but you might have to use
 22 * * * * flock -n /var/backups.lock zfs-autobackup backup1 rpool/backup -v --ssh-target=....
 ```
 
+If you do this, you might miss snapshots of course. If you want to prevent this, split it up in a snapshot job and send job, see below.
 
-## Monitoring
-
-Don't forget to monitor the results of your backups, look at [Monitoring](Monitoring) for more info.
 
 ## Splitting up snapshot and backup jobs
 
@@ -297,6 +295,10 @@ To do this, simply omit the target-path, as follows:
 Only use this if you don't want to make any backup at all, or if a target isn't reachable during the snapshotting phase.
 
 If you have offline backups, checkout [[Common-snapshots-and-holds]]
+
+## Monitoring
+
+Don't forget to monitor the results of your backups, look at [Monitoring](Monitoring) for more info.
 
 ## Use alongside other snapshot tools
 
