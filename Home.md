@@ -258,6 +258,16 @@ Older snapshots will eventually be deleted, depending on the `--keep-source` and
 
 Once you've got the correct settings for your situation, you can just store the command in a cronjob or just create a script and run it manually when you need it.
 
+### Avoid parallel jobs
+
+If a cronjob takes too long, it might start the next zfs-autobackup job, while the previous one hasn't finished. This won't break anything permanently, but backups might fail and the IO load might get even higher. If the jobs keep compounding it might lead to memory exhaustion and crashes of your server even.
+
+Some cron daemons prevent parallel jobs automatically, but you might have to use flock to prevent this. For example:
+```
+22 * * * * flock -n /var/backups.lock zfs-autobackup backup1 rpool/backup -v --ssh-target=....
+```
+
+
 ## Monitoring
 
 Don't forget to monitor the results of your backups, look at [Monitoring](Monitoring) for more info.
