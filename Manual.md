@@ -195,6 +195,8 @@ Snapshots are created using a specific naming format. This includes a timestamp 
 
 It is possible to change this format by using `--snapshot-format`. Other snapshots that do not match this format are normally ignored by zfs-autobackup. Use `--utc` to use UTC for timestamps.
 
+We use python datetime formatting, a table is on the end at this page: https://www.w3schools.com/python/python_datetime.asp
+
 ### Pre- and post snapshot commands
 
 You can run commands pre- and post-snapshotting with `--pre-snapshot-cmd` and `--post-snapshot-cmd.`
