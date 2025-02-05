@@ -40,6 +40,8 @@ This might speed up things since it smooths out sudden IO bursts that are freque
 
 If you have a slow link and compressible data, look at the `--compress` option.
 
+Also see [[Piping]]
+
 ## Less zfs commands
 
 You can make zfs-autobackup use less commands and IO per snapshot transfer by:
