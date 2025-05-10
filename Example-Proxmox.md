@@ -1,8 +1,8 @@
 ## Backup a proxmox cluster with HA replication
 
-Due to the nature of proxmox we had to make a few enhancements to zfs-autobackup. This will probably also benefit other systems that use their own replication in combination with zfs-autobackup.
+We've created a script that will backup all the relevant data of your whole proxmox cluster. (your cluster has to be installed with zfs)
 
-All data under rpool/data can be on multiple nodes of the cluster. The naming of those filesystem is unique over the whole cluster. Because of this we should backup rpool/data of all nodes to the same destination. This way we wont have duplicate backups of the filesystems that are replicated. Because of various options, you can even migrate hosts and zfs-autobackup will be fine. (and it will get the next backup from the new node automatically)
+Proxmox can do zfs replication between nodes if you enable it. Because of this, a dataset can exist on multiple nodes, but is only active at one of the nodes. We need to make sure we only backup the active dataset and exclude the rest. This is where the --exclude-received options comes in.
 
 In the example below we have 3 nodes, named pve1, pve2 and pve3.
 
