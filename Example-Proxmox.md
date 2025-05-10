@@ -48,6 +48,8 @@ Remember, if you need specific ssh-settings, use ~/.ssh/config.
 ```shell
 #!/bin/bash
 
+#v1.1: use  --exclude-unchanged instead of --ignore-replicated
+
 HOSTS="pve1 pve2 pve3"
 TARGET=rpool/pvebackups
 NAME=prox
@@ -73,7 +75,7 @@ for HOST in $HOSTS; do
   ssh $HOST "zfs set autobackup:data_$NAME=child rpool/data"
 
   #backup data filesystems to a common directory
-  zfs-autobackup --keep-source=1d1w,1w1m --ssh-source $HOST data_$NAME $TARGET/data --clear-mountpoint --clear-refreservation --ignore-transfer-errors --strip-path 2 --verbose  --ignore-replicated --min-change 300000 --no-holds   $@
+  zfs-autobackup --keep-source=1d1w,1w1m --ssh-source $HOST data_$NAME $TARGET/data --clear-mountpoint --clear-refreservation --ignore-transfer-errors --strip-path 2 --verbose   --exclude-unchanged 300000 --no-holds   $@
 
   zabbix-job-status backup_$HOST""_data_$NAME daily $? >/dev/null 2>/dev/null
 
