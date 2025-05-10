@@ -123,6 +123,13 @@ zfs-autobackup uses safe defaults such as:
 
 Keeping this in mind can help make more sense of the options described here: most of the options are to modify these safe defaults.
 
+### Good for scripting: No config files 
+
+zfs-autobackup has no config files on purpuse, this makes it very suitable to use in scripts if you have more complex setups.
+
+For example, see: https://github.com/psy0rz/zfs_autobackup/wiki/Example-Proxmox
+
+So keep this in mind in case you're wondering why zfs-autobackup does it like this. 
 
 ## Common options
 
