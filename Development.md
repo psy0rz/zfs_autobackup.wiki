@@ -81,7 +81,17 @@ Since running the whole suite takes long, you can run one test like this:
 test_verify (test_verify.TestZfsEncryption) ... Preparing zfs filesystems...
 ```
 
-## Running directly from editor
+## Running directly from pycharm
+
+### Method 1, remote via ssh:
+
+This requires pycharm professional, but makes things a lot easier: Tests are just uploaded and runned via ssh on a remote linux server.
+
+This is also nice if you're developing in macos or windows.
+
+Just add an ssh interpreter to a remote server that has zfs support. 
+
+### Method 2, locally:
 
 You need a trick to run all the stuff as root, but still having the advantage of running the tests from the editor.
 
@@ -92,3 +102,5 @@ user@host:~/zfs_autobackup/venv/bin$ sudo chmod 4755 python
 ```
 
 This has obvious security implications of course, but so far this seems to be the best way to do it. 
+
+
