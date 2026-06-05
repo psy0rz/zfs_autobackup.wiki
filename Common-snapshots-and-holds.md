@@ -1,5 +1,7 @@
 ## Common snapshots and holds
 
+NOTE: In version 4.0 this will be less relevant, since it will use bookmarks to solve this problem.
+
 ![image](https://user-images.githubusercontent.com/1179017/165788773-b6e1301d-bc55-4b17-9ef0-a327e791b765.png)
 
 If you're new to ZFS these terms can be quite confusing. Whats going on?
