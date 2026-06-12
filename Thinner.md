@@ -14,6 +14,8 @@ This means that:
 * On the source, only snapshots on datasets that are **selected** are considered.
 * On the target, **all** snapshots are considered recursively. 
 
+Since v4.0 even the common snapshot on the source can be thinned out: zfs-autobackup creates a [bookmark](Common-snapshots-and-holds) for it, so incremental sends remain possible after the snapshot is destroyed.
+
 ## Thinning schedule
 
 The thinning schedule is specified via the `--keep-source=...` and `--keep-target=...` parameters.

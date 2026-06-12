@@ -325,9 +325,11 @@ You can use multiple zfs-autobackup jobs to transfer data to multiple targets. J
 
 ### Using the same backup name
 
-You CAN use the same backup name to transfer data to multiple targets. However in that case it's up to you to make sure that a common snapshot of one backup job isn't deleted by the other job.
+You CAN use the same backup name to transfer data to multiple targets.
 
-One way to do this is to make adjust the --keep-source option or to make sure the backups run at a close enough interval.
+Since v4.0 this is properly supported: zfs-autobackup creates a [bookmark](Common-snapshots-and-holds) on the source for every target, tagged with the GUID of that target dataset. This way the backup jobs to different targets won't interfere with each other.
+
+In older versions it was up to you to make sure that a common snapshot of one backup job wasn't deleted by the other job. (by adjusting the --keep-source option or making sure the backups ran at a close enough interval)
 
 To prevent confusion, and to be more flexible, I would advise you to always use easily distinguished names e.g.: autobackup:offsite and autobackup:local, for example.
 

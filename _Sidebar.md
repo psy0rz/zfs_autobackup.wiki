@@ -7,7 +7,7 @@ zfs-autobackup:
 * [Performance tips (recommended)](Performance)
 * [Common problems and errors](Problems)
 * [Thinning out obsolete snapshots](Thinner)
-* [Common snapshot and holds](Common-snapshots-and-holds)
+* [Common snapshots, holds and bookmarks](Common-snapshots-and-holds)
 * [Handling ZFS encryption](Encryption)
 * [Transfer buffering, compression and rate limiting.](Piping)
 * [Custom Pre- and post-snapshot commands](PrePost)
