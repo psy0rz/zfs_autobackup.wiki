@@ -31,13 +31,10 @@ For more modern distributions it might be best to use pipx:
 
 To install the latest beta version add `--pip-args=--pre` option.
 
-### Using easy_install
+### Using docker or podman
 
-On older machines you might have to use easy_install:
+For systems like TrueNAS SCALE it might be better to use docker. Patte created a docker image for this with some usefull scripts: https://github.com/patte/zfs-autobackup-docker/blob/main/README.md
 
-```console
-[root@server ~]# easy_install zfs-autobackup
-```
 
 ### Using the sources
 
