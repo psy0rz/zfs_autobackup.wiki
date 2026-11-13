@@ -1,55 +1,56 @@
 ## Thinning out obsolete snapshots
 
-The thinner is the thing that destroys old snapshots on the source and target.
+The thinner destroys old snapshots on the source and on the target. A **schedule** tells it which snapshots to keep.
 
-The thinner operates "stateless": There is nothing in the name or properties of a snapshot that indicates how long it will be kept. Everytime zfs-autobackup runs, it will look at the timestamp of all the existing snapshots. From there it will determine which snapshots are obsolete according to your schedule. The advantage of this stateless system is that you can always change the schedule.
+## The schedule
 
-Another advantage is if your backup has failed for a longer time: It might have "missed" your monthly backup date, but the thinner then still holds the snapshot thats closest to the intended target date. 
+Set the schedule with `--keep-source=...` and `--keep-target=...`. The default is `10,1d1w,1w1m,1m1y`.
 
-## Which snapshots is it operating on?
+A schedule is a list of rules, separated by `,`. There are two types of rules:
 
-A snapshot name should match `--snapshot-format` to be considered for deletion. 
+* **A number**, for example `10`: Always keep this number of most recent snapshots.
+* **An interval and a TTL**, for example `1d1w`:
 
-This means that:
-* On the source, only snapshots on datasets that are **selected** are considered.
-* On the target, **all** snapshots are considered recursively. 
+![Thinner rule format: interval and TTL](thinner-rule.svg)
 
-Since v4.0 even the common snapshot on the source can be thinned out: zfs-autobackup creates a [bookmark](Common-snapshots-and-holds) for it, so incremental sends remain possible after the snapshot is destroyed.
+* **Interval**: The rule divides the time into blocks of this size. It keeps one snapshot per block.
+* **TTL** (time to live): The rule does not keep snapshots that are older than this.
 
-## Thinning schedule
+Thus `1d1w` means: "Keep one snapshot per day, for one week."
 
-The thinning schedule is specified via the `--keep-source=...` and `--keep-target=...` parameters.
+Time units: `y` (years), `m` (months), `d` (days), `h` (hours), `min` (minutes), `s` (seconds).
 
-The default thinning schedule is: `10,1d1w,1w1m,1m1y`.
+## How the thinner selects snapshots
 
-The schedule consists of multiple rules separated by a `,`
+1. Each rule divides the time into blocks of its interval.
+2. In each block, the rule keeps the **oldest** snapshot. It ignores blocks that are older than its TTL.
+3. A snapshot stays when **at least one** rule keeps it. The thinner destroys all other snapshots.
 
-A plain number specifies how many snapshots you want to always keep, regardless of time or interval.
+Example: the schedule `1d1w,1w1m`, with a snapshot every 12 hours for 3 weeks (42 snapshots):
 
-The format of the other rules is: `<Interval><TTL>`.
+![Thinner example: schedule 1d1w,1w1m](thinner-example.svg)
 
-* Interval: The minimum interval between the snapshots. Snapshots with intervals smaller than this will be destroyed.
-* TTL: The maximum time to life time of a snapshot, after that they will be destroyed.
-* These are the time units you can use for interval and TTL:
-  * `y`: Years
-  * `m`: Months
-  * `d`: Days
-  * `h`: Hours
-  * `min`: Minutes
-  * `s`: Seconds
+* `1d1w` keeps the oldest snapshot of each of the last 7 days.
+* `1w1m` keeps the oldest snapshot of each of the 3 weeks.
+* Both rules keep the same snapshot one time. The result is 9 kept and 33 destroyed.
 
-Since this might sound very complicated, the `--verbose` option will show you what it all means:
+The blocks have fixed positions in time. They do not move when you make more or fewer snapshots.
+
+The thinner is stateless: it does this calculation again each run, with the timestamps of the existing snapshots. Thus:
+
+* You can change the schedule at any time.
+* If backups fail for some time, the thinner keeps the snapshots that are nearest to the schedule.
+
+## Tips
+
+* The sequence of the rules has no effect.
+* Use `0` to keep as few snapshots as possible. Use a large number to keep all snapshots.
+* Run zfs-autobackup at least as often as your smallest interval. For example: for hourly snapshots, run it each hour.
+* Use `--verbose` to see what your schedule does:
 
 ```console
 [root@backup ~]# zfs-autobackup -v offsite1 --keep-source=10,1d1w,1w1m,1m1y
-  zfs-autobackup v3.1.1 - (c)2021 E.H.Eefting (edwin@datux.nl)
-  
-  Selecting dataset property : autobackup:offsite1
-  Snapshot format            : offsite1-%Y%m%d%H%M%S
-  Hold name                  : zfs_autobackup:offsite1
-  
-  #### Source settings
-  [Source] Datasets are local
+  ...
   [Source] Keep the last 10 snapshots.
   [Source] Keep every 1 day, delete after 1 week.
   [Source] Keep every 1 week, delete after 1 month.
@@ -57,64 +58,27 @@ Since this might sound very complicated, the `--verbose` option will show you wh
 ...
 ```
 
-A snapshot will only be destroyed if it not needed anymore by ANY of the rules.
+## Which snapshots does the thinner examine?
 
-You can specify as many rules as you need. The order of the rules doesn't matter.
+The thinner only examines snapshots with a name that agrees with `--snapshot-format`:
 
-Keep in mind its up to you to actually run zfs-autobackup often enough: If you want to keep hourly snapshots, you have to make sure you at least run it every hour.
+* On the source: only snapshots of **selected** datasets.
+* On the target: **all** snapshots, recursively.
 
-However, its no problem if you run it more or less often than that: The thinner will still keep an optimal set of snapshots to match your schedule as close as possible.
+On the source, the thinner does not destroy snapshots that the target schedule still needs and that zfs-autobackup did not send yet.
 
-If you want to keep as few snapshots as possible, just specify 0. (`--keep-source=0` for example)
-
-If you want to keep ALL the snapshots, just specify a high number.
+Since v4.0, the thinner can also destroy the common snapshot on the source. zfs-autobackup keeps a [bookmark](Common-snapshots-and-holds) of it, so incremental sends stay possible.
 
 ## Destroying missing datasets
 
-When a dataset has been destroyed or deselected on the source, but still exists on the target we call it a missing dataset. Missing datasets will be still thinned out according to the schedule. (Unless `--no-thinning` is used)
+A missing dataset exists on the target, but not on the source, because you destroyed or deselected it.
 
-The final snapshot will never be destroyed, unless you specify a **deadline** with the `--destroy-missing` option:
+The thinner continues to thin out a missing dataset with the schedule (unless you use `--no-thinning`). It never destroys the last snapshot.
 
-In that case it will look at the last snapshot we took and determine if is older than the deadline you specified. e.g: `--destroy-missing 30d` will start destroying things 30 days after the last snapshot.
+To destroy missing datasets, set a deadline with `--destroy-missing`. For example, `--destroy-missing 30d` starts 30 days after the last snapshot. After the deadline, zfs-autobackup:
 
-### After the deadline
-
-When the deadline is passed, all our snapshots, except the last one will be destroyed. Irregardless of the normal thinning schedule.
-
-The dataset has to have the following properties to be finally really destroyed:
-
-* The dataset has no direct child-filesystems or volumes.
-* The only snapshot left is the last one created by zfs-autobackup.
-* The remaining snapshot has no clones.
-
-## Technical details about the Thinner
-
-Only read this section if you want to exactly know whats going on.
-
-We will give a practical example of how the thinner operates.
-
-Say we want have 3 thinner rules:
-
-* We want to keep daily snapshots for 7 days.
-* We want to keep weekly snapshots for 4 weeks.
-* We want to keep monthly snapshots for 12 months.
-
-So far we have taken 4 snapshots at random moments:
-
-![thinner example](https://raw.githubusercontent.com/psy0rz/zfs_autobackup/master/doc/thinner.png)
-
-For every rule, the thinner will divide the timeline in blocks and assign each snapshot to a block.
-
-A block can only be assigned one snapshot: If multiple snapshots fall into the same block, it only assigns it to the oldest that we want to keep.
-
-The colors show to which block a snapshot belongs:
-
-* Snapshot 1: This snapshot belongs to daily block 1, weekly block 0 and monthly block 0. However the daily block is too old.
-* Snapshot 2: Since weekly block 0 and monthly block 0 already have a snapshot, it only belongs to daily block 4.
-* Snapshot 3: This snapshot belongs to daily block 8 and weekly block 1.
-* Snapshot 4: Since daily block 8 already has a snapshot, this one doesn't belong to anything and can be deleted right away. (it will be keeped for now since its the last snapshot)
-
-zfs-autobackup will re-evaluate this on every run: As soon as a snapshot doesn't belong to any block anymore it will be destroyed.
-
-Snapshots on the source that still have to be send to the target wont be destroyed off course. (If the target still wants them, according to the target schedule)
-
+1. Destroys all its snapshots of the dataset, except the last snapshot. The schedule has no effect on this.
+2. Destroys the dataset, but only if:
+   * The dataset has no direct child filesystems or volumes.
+   * The only snapshot that remains is the last snapshot that zfs-autobackup made.
+   * That snapshot has no clones.
