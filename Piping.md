@@ -1,64 +1,64 @@
-During transfer the data will be piped from the source to the target.
-
-Its possible to add certain operations to this pipe.
+zfs-autobackup sends the data through a pipe from the source to the target. You can add operations to this pipe.
 
 ## Transfer buffering
 
+`zfs send` changes between no data and large bursts of data. `--buffer` adds an IO buffer: when `zfs send` has no data, the buffer continues to send data.
 
-The `--buffer` option might help since it acts as an IO buffer: zfs send can vary wildly between completely idle and huge bursts of data. When zfs send is idle, the buffer will continue transferring data to the other side.
+This needs `mbuffer` on the source and on the target.
 
-This needs the mbuffer command on both sides.
 ## Compression
 
-If you're transferring over a slow link it might be useful to use `--compress`. This will compress the data before sending, so it uses less bandwidth. 
+For a slow link, use one of these options:
 
-An alternative to this is to use `--zfs-compressed`: This will transfer blocks that already have compression intact. 
+| Option | Compression | CPU use | Notes |
+|--------|-------------|---------|-------|
+| `--compress` | Usually much better | High | Compresses the data before the send. |
+| `--zfs-compressed` | Only blocks that ZFS already compressed | Lowest | Not good if you want a different ZFS compression on the target. |
 
-* `--compress` will usually compress much better but uses much more resources.
-* ` --zfs-compressed` uses the least resources, but can be a disadvantage if you want to use a different compression method on the target.
+Do not use the two options together. That usually does not help.
 
-Dont use both options at the same time, since its probably wont help.
+Without a type, `--compress` uses `zstd-fast`. Use `--compress=TYPE` to select a different compressor:
 
-By default `--compress` uses pigz-fast. Use `--compress=...` to select a specific compressor:
+| Type | Command |
+|------|---------|
+| `pigz-fast`  | `pigz -3` |
+| `pigz-slow`  | `pigz -9` |
+| `gzip`       | `gzip -3` and `zcat` |
+| `zstd-fast`  | `zstdmt -3` |
+| `zstd-slow`  | `zstdmt -19` |
+| `zstd-adapt` | `zstdmt --adapt` |
+| `xz`         | `xz` |
+| `lzo`        | `lzop` |
+| `lz4`        | `lz4` |
 
-* `pigz-fast`: Uses pigz -3
-* `pigz-slow`: Uses pigz -9
-* `gzip`: Uses gzip -3 and zcat.
-* `zstd-fast`: Uses zstdmt -3
-* `zstd-slow`: Uses zstdmt -19
-* `zstd-adapt`: Uses zstdmt --adapt
-* `xz`: Uses xz
-* `lzo`: Uses lzop
-* `lz4`: Uses lz4
+The compressor must be installed on the source and on the target.
 
-Offcourse the specific compressors need to be installed on both sides.
 ## Rate limiting
 
-If you want to limit the datarate, try using the `--rate` option. This is usefull to not saturate a slow uplink or do reduce IO load.
+Use `--rate` to limit the data rate. This prevents a full uplink, or decreases the IO load.
 
-This needs the mbuffer command on the sending side.
+This needs `mbuffer` on the source.
 
 ## Custom pipes
 
-It's also possible to add custom send or receive pipes with `--send-pipe` and `--recv-pipe`.
-
-This way you can pipe the data through and custom compressor or command you like.
+Use `--send-pipe` and `--recv-pipe` to send the data through your own commands, for example a different compressor.
 
 ## Putting it all together
 
-These options all work together, when all options are active:
+When you use all options, the pipes are:
 
-Pipe on the the sending side:
+On the source:
 
 ```
 zfs send | buffer | custom send pipes | compression | transfer rate limiter | ssh
 ```
 
-On the receiving side:
+On the target:
+
 ```
 decompression | custom recv pipes | buffer | zfs recv
 ```
 
-The buffer on the receiving side is only added if its on a different host.
+zfs-autobackup only adds the buffer on the target if the target is a different host.
 
-Also zfs-autobackup will warn you if you do something useless, like using --compress for local transfers on the same host.
+zfs-autobackup gives a warning for options that do not help. For example: `--compress` for a local transfer.

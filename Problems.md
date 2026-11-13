@@ -2,54 +2,48 @@
 
 ## It keeps asking for my SSH password
 
-You forgot to setup automatic login via SSH keys, look in the example how to do this.
-
+You did not set up an SSH login with keys. See [Set up SSH login](Home#set-up-ssh-login).
 
 ## "cannot receive incremental stream: destination has been modified since most recent snapshot"
 
-This means your target dataset has been modified somehow.
+The target dataset has changes. Read [Mounting](Mounting) first.
 
-Make sure you read how [[Mounting]] works.
-
- * You can use `--rollback` to automatically rollback such changes. 
- * Set the `readonly` property of the target filesystem to on. This prevents all modifications on the target side.  Note that readonly prevents changes to the CONTENTS of the dataset directly. Its still possible to receive new datasets and manipulate properties etc.
- * Always use `--clear-mountpoint`, see [[Mounting]]
-
+* Always use `--clear-mountpoint`. See [Mounting](Mounting).
+* Set `readonly=on` on the target dataset. This prevents changes to the contents of the dataset. zfs-autobackup can still receive new datasets and change properties.
+* Use `--rollback` to remove the changes automatically.
 
 ## "cannot receive incremental stream: invalid backup stream"
 
-This usually means you've created a new snapshot on the target side during a backup. If you restart zfs-autobackup, it will automaticly abort the invalid partially received snapshot and start over.
+Usually this occurs when you make a snapshot on the target during a backup. Run zfs-autobackup again. It removes the partially received snapshot and starts again.
 
 ## "internal error: Invalid argument"
 
-In some cases (Linux -> FreeBSD) this means certain properties are not fully supported on the target system.
+The target system does not fully support some properties. This can occur, for example, from Linux to FreeBSD.
 
-Try using something like: --filter-properties xattr or --ignore-transfer-errors. 
+Try `--filter-properties xattr` or `--ignore-transfer-errors`.
 
-##  zfs receive fails, but snapshot seems to be received successful.
+## zfs receive fails, but snapshot seems to be received successful.
 
-This happens if you transfer between different Operating systems/zfs versions or feature sets.
+This occurs between different operating systems, ZFS versions or feature sets.
 
-Try using the --ignore-transfer-errors option. This will ignore the error. It will still check if the snapshot is actually received correctly.
+Use `--ignore-transfer-errors`. zfs-autobackup then ignores the error, but still checks that it received the snapshot.
 
 ## "cannot receive incremental stream: kernel modules must be upgraded to receive this stream."
 
-This happens if you forget to use --encrypt, while the target datasets are already encrypted. (Very strange error message indeed)
+The target datasets are encrypted and you did not use `--encrypt`. See [Encryption](Encryption).
 
 ## "dataset is busy"
 
-If you try to destroy a snapshot and its busy, there might be multiple reasons, but dont forget to check if the snapshot has holds with:
+There can be different causes. First, look for holds on the snapshot:
 
-> zfs holds `zpool/fs1@snapshot1`
+```console
+zfs holds zpool/fs1@snapshot1
+```
 
-Release it with zfs release.
-
-Use --no-holds in zfs-autobackup if you dont want to use holds.
+Use `zfs release` to remove a hold. To not use holds, use `--no-holds`. Read [Common snapshots and holds](Common-snapshots-and-holds) before you do this.
 
 ## Other problems
 
- * Feel free to ask questions about zfs-autobackup here: https://github.com/psy0rz/zfs_autobackup/discussions
-
- * If you found a bug or want to request a feature: https://github.com/psy0rz/zfs_autobackup/issues
-
- * For more general questions go to the excellent subreddit at https://reddit.com/r/zfs
+* Questions about zfs-autobackup: [GitHub discussions](https://github.com/psy0rz/zfs_autobackup/discussions)
+* Bugs and feature requests: [GitHub issues](https://github.com/psy0rz/zfs_autobackup/issues)
+* General ZFS questions: [r/zfs](https://reddit.com/r/zfs)

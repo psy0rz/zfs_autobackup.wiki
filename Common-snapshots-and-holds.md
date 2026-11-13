@@ -2,58 +2,54 @@
 
 ![image](https://user-images.githubusercontent.com/1179017/165788773-b6e1301d-bc55-4b17-9ef0-a327e791b765.png)
 
-If you're new to ZFS these terms can be quite confusing. Whats going on?
+If you are new to ZFS, these terms can be confusing. This page explains them.
 
-**TLDR:** never use --no-holds. never delete bookmarks (the thing with a # in it)
+**Summary:** Do not use `--no-holds`. Do not delete bookmarks (the names with a `#`).
 
 ## Common snapshots
 
-ZFS can do incremental transfers via snapshots. It does this very efficiently by sending over the differences between two snapshots. 
+ZFS can do incremental transfers: it sends only the differences between two snapshots. For this, ZFS has these rules:
 
-There are a few rules for ZFS however:
+* The start snapshot must exist on the source and on the target. This is the **common snapshot**. Since v4.0, a bookmark on the source is also sufficient. See below.
+* The target must not have snapshots that are newer than the common snapshot. Usually this does not occur. If it occurs, use `--destroy-incompatible`.
+* The encryption must be compatible. See [Encryption](Encryption).
 
-* The same starting snapshot has to exist on both target and source. So its a common snapshot. (Since v4.0 a bookmark on the source also works, see below)
-* There cant be any newer snapshots on the target. (Normally should not happen, otherwise use --destroy-incompatible)
-* Encryption has to be compatible (See [[Encryption]])
-
-**If there is no snapshot or bookmark in common, the whole dataset has to be resent.** Since v4.0 this situation is handled as all target snapshots being incompatible: it can be resolved by running zfs-autobackup with `--destroy-incompatible -F`. (zfs-autobackup will tell you when to do this, since these options can be dangerous.) In older versions you had to destroy the snapshots of the target dataset manually and run zfs-autobackup -F.
+**Without a common snapshot or bookmark, ZFS must send the full dataset again.** Since v4.0, zfs-autobackup sees all target snapshots as incompatible in this situation. Use `--destroy-incompatible -F` to repair it. zfs-autobackup tells you when to use these options, because they can be dangerous. In older versions, you had to destroy the target snapshots manually and use `-F`.
 
 ## Bookmarks (new in v4.0)
 
-Since v4.0, zfs-autobackup creates a ZFS bookmark of the common snapshot on the source side after every successful transfer.
+After each successful transfer, zfs-autobackup makes a ZFS **bookmark** of the common snapshot on the source.
 
-A bookmark is a very cheap pointer that can serve as the starting point for an incremental `zfs send`, even after the snapshot it was created from has been destroyed. This means the thinner is now free to destroy the common snapshot on the source: incremental backups will still be possible via the bookmark. This is especially useful with tight `--keep-source` schedules and for offline backups.
+A bookmark uses almost no space. It can be the start point of an incremental `zfs send`, also after ZFS destroyed the snapshot. Thus, the thinner can destroy the common snapshot on the source, and incremental backups stay possible. This is useful with a short `--keep-source` schedule and for offline backups.
 
-The bookmark name is tagged with the GUID of the target dataset, for example: `pool/fs#offsite1-20260612120000__12345678901234567`
+The bookmark name contains the GUID of the target dataset. For example:
 
-Because of this tag, you can send the same backup to multiple targets: each target gets its own bookmark on the source and they won't interfere with each other.
+`pool/fs#offsite1-20260612120000__12345678901234567`
+
+Thus, you can send the same backup to more than one target. Each target has its own bookmark on the source.
 
 Notes:
 
-* Bookmarks require the `bookmark_written` pool feature on both pools. If it's not available, zfs-autobackup warns and falls back to only using holds.
-* Use `--no-bookmarks` to disable the use of bookmarks.
-* Holds are still used as well: bookmarks and holds complement each other.
-
-
+* Bookmarks need the `bookmark_written` pool feature on the two pools. If the feature is not available, zfs-autobackup shows a warning and only uses holds.
+* Use `--no-bookmarks` to disable bookmarks.
+* zfs-autobackup uses bookmarks and holds together.
 
 ## Holds to the rescue
 
-To prevent accidental deletion of the common snapshot we use "holds". A snapshot that is held cannot be destroyed, until its released with `zfs release`. (Use `zfs holds` to see the holds for a specific snapshot)
+A **hold** prevents the destruction of a snapshot. You cannot destroy a snapshot with a hold until you release it with `zfs release`. Use `zfs holds` to see the holds of a snapshot.
 
-zfs-autobackup will automatically hold the common snapshot on both sides. It will automatically release them as soon as there is a newer common snapshot. 
+zfs-autobackup puts a hold on the common snapshot, on the source and on the target. It releases the hold when there is a newer common snapshot.
 
-This can be quite frustrating for new users who try to delete old datasets that still have holds. (`Dataset is busy`) So you might be tempted to use `--no-holds`. Usually this is fine, but keep on reading.
+Because of holds, `zfs destroy` can give `Dataset is busy`. Do not use `--no-holds` to prevent this. Read the next section first.
 
 ## Holds and offline backups
 
-For offline backups holds are even more important.
+Holds are very important for offline backups.
 
-Normally when you split up the snapshotting part and backupping part you would do it like this: [[https://github.com/psy0rz/zfs_autobackup/wiki#splitting-up-snapshot-and-backup-job]]
+Usually, you [split the snapshot job and the backup job](Home#splitting-up-snapshot-and-backup-jobs). The snapshot job then still connects to the target. It finds the common snapshot and does not destroy it. It also destroys old source snapshots that the target does not need.
 
-The snapshotter will still connect to the target server and figure out the common snapshot so that they wont be destroyed. It can also cleanup old snapshots from the source if it sees that target doesn't need them (anymore)
+An offline backup (for example a USB disk) is not always available. Thus, you must run zfs-autobackup without a target. It then only makes snapshots and thins them with `--keep-source`.
 
-However, if you have an offline backup (e.g. a USB disk that you sometimes connect), you are forced to use the snapshot-only tool. You would just run zfs-autobackup without specifying a target dataset or ssh-target. In that case it only makes snapshots and cleans up old snapshots according to the --keep-source schedule.
+In this mode, zfs-autobackup uses the holds to find the common snapshots. Without holds, it can destroy them, especially with a short `--keep-source` schedule.
 
-Now holds are very important: In snapshot-only mode it looks at the holds to see which snapshots are common. Otherwise it might accidentally destroy them if you have a tight --keep-source schedule.
-
-Since v4.0 this situation is less fragile: even if the common snapshot does get destroyed on the source, the bookmark that zfs-autobackup created for it survives, and the next backup can still be incremental.
+Since v4.0, this is less risky: if the common snapshot on the source is destroyed, the bookmark remains. The next backup can still be incremental.

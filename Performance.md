@@ -1,14 +1,12 @@
 ## Performance tips
 
-Depending on your situation, these performance tips may help a lot.
+These tips can make zfs-autobackup much faster.
 
 ## Speeding up SSH
 
-You can make your ssh connections persistent and greatly speed up zfs-autobackup:
+Use persistent SSH connections. On the server that starts the backup, add this to `~/.ssh/config`:
 
-On the server that initiates the backup add this to your ~/.ssh/config:
-
-```console
+```
 Host *
     ControlPath ~/.ssh/control-master-%r@%h:%p
     ControlMaster auto
@@ -19,75 +17,59 @@ Thanks @mariusvw :)
 
 ### Direct TCP network transfer
 
-If ssh-encryption performance is still too slow for your use-case, you can do a direct unencrypted transfer via tcp ip:
+If SSH encryption is too slow, you can send the data without encryption via TCP. For example, with netcat:
 
-Use something like this:
 ```console
 zfs-autobackup ... --send-pipe "nc server_name 8023" --recv-pipe "nc -l -p 8023"
 ```
 
-This will pipe the data through netcat on the specified port. (You can use any transfer program you want this way)
+You can use any transfer program in this way. Only the `zfs send`/`zfs recv` data goes through this pipe. zfs-autobackup still uses SSH for all other commands.
 
-Note that only the actual transfer of the ZFS-data during zfs send/recv is done via this, it still requires SSH for all the other stuff.
-
-Also see: https://github.com/psy0rz/zfs_autobackup/issues/15#issuecomment-1043753454
+See also [issue #15](https://github.com/psy0rz/zfs_autobackup/issues/15#issuecomment-1043753454).
 
 ## Buffering and compression
 
-Also it might help to use the `--buffer` option to use IO buffering during the data transfer. 
+* `--buffer`: Adds an IO buffer. This makes the bursts of `zfs send` and `zfs recv` smoother.
+* `--compress`: Use this for a slow link and data that compresses well.
 
-This might speed up things since it smooths out sudden IO bursts that are frequent during a zfs send or recv.
-
-If you have a slow link and compressible data, look at the `--compress` option.
-
-Also see [[Piping]]
+See [Piping](Piping).
 
 ## Less zfs commands
 
-You can make zfs-autobackup use less commands and IO per snapshot transfer by:
+These options decrease the number of commands and the IO for each snapshot:
 
-* `--no-holds`: to prevent the hold/release commands.
-* `--allow-empty`: to prevent commands to figure out if a snapshot would be empty.
-* `--no-guid-check`: dont check if common snapshots have the same guid.
-* `--clear-mountpoint`: not mounting the dataset on the target saves time.
+* `--no-holds`: No hold and release commands.
+* `--allow-empty`: No commands to find out if a snapshot is empty.
+* `--no-guid-check`: No GUID check of the common snapshots.
+* `--clear-mountpoint`: zfs-autobackup does not mount the target datasets.
 
 ## Disable progress (ZFS bug)
 
-There is actually a performance regression in ZFS version 2: https://github.com/openzfs/zfs/issues/11560 
-
-This bug will delay each transfer by 1 second. This is a problem if you have lots of small transfers.
-
-Use --no-progress as workaround.
+[A bug in ZFS 2](https://github.com/openzfs/zfs/issues/11560) adds a delay of 1 second to each transfer. This is a problem when you have many small transfers. Use `--no-progress` to prevent this.
 
 ## Some statistics
 
-To get some idea of how fast zfs-autobackup is, I did some test on my laptop, with a SKHynix_HFS512GD9TNI-L2B0B disk. I'm using zfs 2.0.2.  
+Test setup: a laptop with an SKHynix_HFS512GD9TNI-L2B0B disk, ZFS 2.0.2, `--no-holds`, `--allow-empty` and SSH ControlMaster. The test measures the total time for 100 empty datasets:
 
-I created 100 empty datasets and measured the total runtime of zfs-autobackup. I used --no-holds, --allow-empty and ssh ControlMaster.
+| Setup | Time | Speed |
+|-------|------|-------|
+| No SSH | 15 s | more than 6 datasets/s |
+| `--ssh-target` or `--ssh-source` to localhost | 20 s | 5 datasets/s |
+| `--ssh-target` and `--ssh-source` to localhost | 24 s | 4 datasets/s |
 
-* without ssh: 15 seconds. (>6 datasets/s)
-* either ssh-target or ssh-source=localhost: 20 seconds (5 datasets/s)
-* both ssh-target and ssh-source=localhost: 24 seconds (4 datasets/s)
+A test with 2500 datasets also had no problems. Thus, zfs-autobackup can work with thousands of datasets.
 
-To be bold I created 2500 datasets, but that also was no problem. So it seems it should be possible to use zfs-autobackup with thousands of datasets.
-
-If you need more performance let me know.
+If you need more performance, tell me.
 
 ## TCP tuning
 
-By default, the linux kernel uses `cubic` as the TCP Congestion Control protocol. This is extremely good for _almost_ all situations, except for moving huge amounts of data over the public internet where you can have brief bursts of congestion (and therefore packet loss).
+By default, Linux uses `cubic` for TCP congestion control. This is good for almost all situations. But for large transfers over the internet, short congestion (packet loss) can make the transfer slow for a long time.
 
-Changing this to `scaleable` makes TCP sessions recover much faster from packet loss, and return to the full speed available without the extended recovery of the normal `cubic` protocol.
+`scalable` recovers much faster from packet loss. To use it, make the file `/etc/sysctl.d/60-send-bulk-tcp.conf`:
 
-If you're sending data over the internet, this setting might help:
-
-/etc/sysctl.d/60-send-bulk-tcp.conf:
 ```
 # Recovers rapidly from congestion
 net.ipv4.tcp_congestion_control = scalable
 ```
 
-More info: https://en.wikipedia.org/wiki/Scalable_TCP
-
-(thanks @xrobau)
-
+More information: [Scalable TCP](https://en.wikipedia.org/wiki/Scalable_TCP). (Thanks @xrobau)

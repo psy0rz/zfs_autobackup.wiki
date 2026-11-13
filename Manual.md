@@ -1,23 +1,16 @@
-
 ## Reference manual
 
-If you're new to zfs-autobackup you should read the [Getting started](Home) page first. It shows you how to get things done.
-
-Then read this full manual to understand how zfs-autobackup works, and what all the options are doing. 
-
-Both guides are complementary.
+New to zfs-autobackup? Read [Getting started](Home) first. It shows how to do the usual tasks. This manual explains how zfs-autobackup works and what each option does.
 
 ## What's new in v4.0
 
-Version 4.0 changes some major things in how zfs-autobackup operates by default:
-
-* **Bookmarks**: After a successful transfer the common snapshot is now also bookmarked on the source. This way the snapshot itself can be safely destroyed by the thinner, while incremental sends remain possible. Bookmarks are tagged with the GUID of the target dataset, so you can send the same backup to multiple targets without interference. Disable with `--no-bookmarks`. See [Common snapshots and holds](Common-snapshots-and-holds).
-* **Clone support**: Clone relationships on the source are now preserved during replication, instead of replicating clones as full standalone datasets. Snapshots that are needed as clone-origin are included automatically. Disable with `--no-clone` to get the old behavior.
-* **Automatic `autobackup:` property filtering**: All properties starting with `autobackup:` are now filtered when receiving datasets. This prevents accidental recursive replication between backup partners. The `--exclude-received` option is therefore obsolete and will give an error. (To get rid of existing properties on the target a one-time `zfs inherit -r autobackup:backup1 pool/backup1` is needed.)
-* **Better handling of missing common snapshots**: A missing common snapshot is now handled as all target snapshots being incompatible. This means it can be resolved with `--destroy-incompatible -F`, instead of having to destroy the whole target dataset. (zfs-autobackup will tell you when to use these options, since they can be dangerous)
-* **Migration from other tools**: zfs-autobackup can now start from any common snapshot or bookmark, even if the name doesn't match the `--snapshot-format`. This makes it easy to migrate from other backup tools.
-* **Tags**: Snapshot names can get an extra administrative tag appended with `--tag`. (separated by `--tag-seperator`, default `__`)
-* Python 3.2 or higher is now required. (Python 2 support has been dropped)
+* **Bookmarks**: After each successful transfer, zfs-autobackup bookmarks the common snapshot on the source. The thinner can then destroy the snapshot, and incremental sends stay possible. The bookmark has the GUID of the target dataset, so you can send the same backup to more than one target. Disable with `--no-bookmarks`. See [Common snapshots and holds](Common-snapshots-and-holds).
+* **Clones**: zfs-autobackup keeps clone relationships. It does not replicate clones as full datasets anymore. It includes the clone-origin snapshots automatically. Disable with `--no-clone`.
+* **`autobackup:` properties are filtered**: zfs-autobackup filters all properties that start with `autobackup:` when it receives a dataset. This prevents recursive replication between backup partners. `--exclude-received` is removed and gives an error. To remove existing properties on the target, do this one time: `zfs inherit -r autobackup:backup1 pool/backup1`
+* **Missing common snapshot**: zfs-autobackup now sees all target snapshots as incompatible. Use `--destroy-incompatible -F` to repair this. You do not have to destroy the target dataset. zfs-autobackup tells you when to use these options.
+* **Migration from other tools**: zfs-autobackup can start from any common snapshot or bookmark, also when the name does not agree with `--snapshot-format`.
+* **Tags**: `--tag` adds an administrative tag to snapshot names.
+* Python 3.2 or higher is necessary. Python 2 is not supported anymore.
 
 ### Usage
 
@@ -151,234 +144,199 @@ Thinner options:
 
 ```
 
-(This is the v4.0 help output. The options `--tag`, `--tag-seperator`, `--no-bookmarks` and `--no-clone` are new in v4.0. The `--exclude-received` option was removed in v4.0.)
-
 ## Safe defaults
 
-zfs-autobackup uses safe defaults such as:
+By default, zfs-autobackup:
 
-* Preserving all dataset properties.  This can have its drawbacks to, for example [Mounting](Mounting)
-* Preserving full dataset paths. Look [here](Home#stripping-the-path) how to change that.
-* Only modify snapshots that match the zfs-autobackup format.
-* Not rolling back or forcing anything.
-* Checking everything, failing early and in a verbose manner.
-* Don't do anything unexpected.
+* Keeps all dataset properties. This can cause problems, for example with [Mounting](Mounting).
+* Keeps the full dataset paths. To change this, see [Stripping the path](Home#stripping-the-path).
+* Only changes snapshots that agree with the zfs-autobackup format.
+* Does not roll back or force anything.
+* Checks everything, and stops early with a clear message.
 
-Keeping this in mind can help make more sense of the options described here: most of the options are to modify these safe defaults.
+Most options change one of these defaults.
 
-### Good for scripting: No config files 
+### Good for scripting: No config files
 
-zfs-autobackup has no config files on purpuse, this makes it very suitable to use in scripts if you have more complex setups.
-
-For example, see: https://github.com/psy0rz/zfs_autobackup/wiki/Example-Proxmox
-
-So keep this in mind in case you're wondering why zfs-autobackup does it like this. 
+zfs-autobackup has no config files. This makes it easy to use in scripts for complex setups. For an example, see [Example Proxmox](Example-Proxmox).
 
 ## Common options
 
-You probably already know these from the Getting started guide, scroll on to Step 1 in that case.
-
 ### Testing and debugging
 
-It's recommended to always use `--verbose` or `-v` to see whats going on. It makes debugging easier.
-
-During initial setup and testing of a backup you should use `--test`. This will perform all the read-only operations, but will not change anything. It will show you exactly what it's going to do.
-
-If you encounter a problem and want to see the exact ZFS commands, use `--debug`. This outputs all the underlying zfs-commands in a different color. To see the output of each command, use `--debug-output`.
-
-Note that debug mode will abort on the first failed dataset, and show a stacktrace so it's not recommended for use in production.
+| Option | Use |
+|--------|-----|
+| `--verbose`, `-v` | Shows what zfs-autobackup does. Always recommended. |
+| `--test` | Does all read-only operations, but changes nothing. Use it for a new setup. |
+| `--debug` | Shows all ZFS commands. Stops at the first failed dataset and shows a stack trace. Do not use it in production. |
+| `--debug-output` | Also shows the output of each command. |
 
 ### SSH source and target options
 
-zfs-autobackup can be used locally or remotely via ssh.
+* `--ssh-source USER@HOST`: Pull the backup from this host.
+* `--ssh-target USER@HOST`: Push the backup to this host.
 
-These options are for backing up to or from remote hosts via ssh:
+Without these options, zfs-autobackup works locally.
 
-  * `--ssh-source USER@HOST`: Source host to pull backup from.
-  * `--ssh-target USER@HOST`: Target host to push backup to.
-
-If you dont specify a source or target host, zfs-autobackup will operate locally.
-
-Things like different ssh-ports should be configured in your `~/.ssh/config file`. (Or the one specified with `--ssh-config CONFIG-FILE`)
+Put other SSH settings, for example a port, in `~/.ssh/config`, or in the file that you give with `--ssh-config CONFIG-FILE`.
 
 # Backup procedure
 
-zfs-autobackup always performs its operations in a certain order.
-
-All these steps are described here:
+zfs-autobackup does these steps in this sequence.
 
 ## Step 1: Selecting
 
-This step selects the datasets that are part of the run.
+zfs-autobackup selects the datasets with a ZFS property. The name of the property is `autobackup:BACKUP-NAME`. Change it with `--property-format`.
 
-### Dataset property
+| Value    | Selects                                      |
+|----------|----------------------------------------------|
+| `true`   | The dataset and all its children.            |
+| `false`  | Nothing. This excludes the dataset and all its children. |
+| `child`  | Only the children, not the dataset.          |
+| `parent` | Only the dataset, not the children. (v3.2 or higher) |
 
-Selection is done by a dataset property. The name of this property is the `backup-name`, formatted by `--property-format`. The default is `autobackup:backup-name`.
+If no dataset has this property, zfs-autobackup stops with an error.
 
-The zfs-autobackup property can have the following values:
+These options exclude more datasets or snapshots:
 
-* `true`: Select the dataset and all its children.
-* `false`: Exclude the dataset and all its children.
-* `child`: Only select the children of the dataset, not the dataset itself.
-* `parent`: Only select the parent, but not the children. (supported in version 3.2 or higher)
+* `--exclude-unchanged BYTES`: Exclude datasets with less than BYTES of changes since the last snapshot. Use this with Proxmox HA replication.
+* `--exclude-snapshot-pattern REGEX`: Ignore snapshots that agree with this regular expression.
 
-If there are no datasets that have this property set then zfs-autobackup exits with an error.
-
-### Further exclusions
-
-Datasets can also be excluded from selection by these options:
-
-* `--exclude-unchanged BYTES`: Exclude datasets that have less than BYTES data changed since the last snapshot. (Use with proxmox HA replication)
-* `--exclude-snapshot-pattern REGEX`: Regular expression to match snapshots that will be ignored.
-
-NOTE: The `--exclude-received` option was removed in v4.0: it's no longer needed, since zfs-autobackup now filters all `autobackup:` properties for newly received datasets. This prevents accidental recursive replication between backup partners. To get rid of existing properties on an existing target, do this one time: `zfs inherit -r autobackup:backup-name pool/backup-name`
+`--exclude-received` is removed in v4.0. zfs-autobackup now filters all `autobackup:` properties on received datasets. To remove existing properties on a target, do this one time: `zfs inherit -r autobackup:BACKUP-NAME pool/BACKUP-NAME`
 
 ## Step 2: Snapshotting
 
-In this step a snapshot is created on the datasets selected in step 1.
+zfs-autobackup makes a snapshot of each selected dataset. It uses one `zfs snapshot` command per pool, so the snapshots of a pool are atomic.
 
-zfs-autobackup creates atomic snapshots per pool. This is a single `zfs snapshot` command that includes all the snapshots that need to be taken for that pool.
-
-Snapshotting can be skipped with `--no-snapshot`. Using this option will result in only syncing existing snapshots.
+Use `--no-snapshot` to skip this step. zfs-autobackup then only syncs existing snapshots.
 
 ### Snapshot format
 
-Snapshots are created using a specific naming format. This includes a timestamp that zfs-autobackup uses to determine when a snapshot can be destroyed by the [Thinner](Thinner).
+The snapshot name contains a timestamp. The [Thinner](Thinner) uses it to find obsolete snapshots.
 
-It is possible to change this format by using `--snapshot-format`. Other snapshots that do not match this format are normally ignored by zfs-autobackup. Use `--utc` to use UTC for timestamps.
-
-We use python datetime formatting, a table is on the end at this page: https://www.w3schools.com/python/python_datetime.asp
+* `--snapshot-format`: Changes the name format. It uses [Python strftime codes](https://www.w3schools.com/python/python_datetime.asp). zfs-autobackup usually ignores snapshots with a different format.
+* `--utc`: Use UTC for timestamps.
 
 ### Tags (new in v4.0)
 
-Since v4.0 an extra administrative tag can be appended to the snapshot name with `--tag`. The tag is separated from the snapshot name by the `--tag-seperator` (default `__`).
+`--tag` adds an administrative tag to the snapshot name. `--tag-seperator` (default `__`) separates the tag from the name. For example, `--tag mytag` gives:
 
-So with `--tag mytag` a snapshot will be named something like: `pool/fs@offsite1-20260612120000__mytag`
+`pool/fs@offsite1-20260612120000__mytag`
 
-Tags are purely administrative: snapshots with different tags still belong to the same backup. zfs-autobackup also uses the tag-mechanism internally for bookmarks. (it tags bookmarks with the GUID of the target dataset, see [Common snapshots and holds](Common-snapshots-and-holds))
+Snapshots with different tags are still part of the same backup. zfs-autobackup also uses tags for bookmarks: it tags them with the GUID of the target dataset. See [Common snapshots and holds](Common-snapshots-and-holds).
 
-Note that the `--snapshot-format` and `--tag` may not contain the tag-seperator itself.
+`--snapshot-format` and `--tag` must not contain the tag separator.
 
 ### Pre- and post snapshot commands
 
-You can run commands pre- and post-snapshotting with `--pre-snapshot-cmd` and `--post-snapshot-cmd.`
-
-More info [here](PrePost).
-
+Use `--pre-snapshot-cmd` and `--post-snapshot-cmd` to run commands before and after the snapshot. See [PrePost](PrePost).
 
 ### Skipping conditions
 
-Snapshot creation will be skipped for datasets that have no changes since the last snapshot.
+zfs-autobackup does not make a snapshot of a dataset without changes since the last snapshot. These options change this:
 
-This can be controlled by:
-* `--min-change BYTES`: Only create snapshot if enough bytes have changed. (default 1)
-* `--allow-empty`: If nothing has changed, still create empty snapshots. (Same as --min-change=0)
+* `--min-change BYTES`: Only make a snapshot if at least BYTES changed. Default: 1.
+* `--allow-empty`: Also make empty snapshots. This is the same as `--min-change=0`.
 
 ### Other options
 
-* `--set-snapshot-properties PROPERTY=VALUE,...`: List of properties to set on the new snapshot.
+* `--set-snapshot-properties PROPERTY=VALUE,...`: Set these properties on the new snapshot.
 
 ## Step 3: Synchronising
 
-Syncronisation is done only if `TARGET-PATH` is specified. Otherwise zfs-autobackup is just a snapshot tool and stops after step 2.
+zfs-autobackup only does this step if you give a `TARGET-PATH`. Without it, zfs-autobackup is a snapshot tool and stops after step 2.
 
-For each selected source dataset it does the following steps:
+For each selected source dataset, zfs-autobackup does these steps:
 
 ### Step 3.1: Planning
 
-If the target dataset already exists:
-* We determine the [Common snapshot or bookmark](Common-snapshots-and-holds). (since v4.0 a bookmark on the source can also serve as the common starting point, and the name doesn't even have to match the `--snapshot-format`. This also allows easy migration from other backup tools.)
-* We check the GUID of the common snaphot, unless `--no-guid-check` is set.
-* We determine a list of incompatible snapshots that are in the way. (after our common snapshot)
-* If there isn't a common snapshot or bookmark at all, all target snapshots are considered incompatible. (changed in v4.0: this can now be resolved with `--destroy-incompatible -F`, instead of having to destroy the whole target dataset. zfs-autobackup will tell you when to use these options, since they can be dangerous.)
+If the target dataset exists, zfs-autobackup:
 
-We determine which snapshots are kept and which ones can be destroyed by the [Thinner](Thinner). Note that only our own snapshots (matching the `--snapshot-format`), are considered for deletion.
+1. Finds the [common snapshot or bookmark](Common-snapshots-and-holds). Since v4.0, a bookmark on the source can also be the start point. Its name does not have to agree with `--snapshot-format`. This makes migration from other tools easy.
+2. Checks the GUID of the common snapshot. `--no-guid-check` disables this.
+3. Finds the incompatible snapshots: target snapshots that are newer than the common snapshot. If there is no common snapshot or bookmark, all target snapshots are incompatible. Since v4.0, `--destroy-incompatible -F` repairs this. zfs-autobackup tells you when to use these options.
 
-If `--no-thinning` is used, this list of obsolete snapshots will always be empty.
+Then the [Thinner](Thinner) finds the obsolete snapshots. It only examines snapshots that agree with `--snapshot-format`. With `--no-thinning`, there are no obsolete snapshots.
 
 ### Step 3.2: Pre-clean
 
-After planning, provided `--no-thinning` isn't used, we destroy obsolete snapshots on the source and target to save space during sync.
+zfs-autobackup destroys the obsolete snapshots on the source and on the target. This makes space for the sync. `--no-thinning` disables this.
 
 ### Step 3.3: Destroy incompatible snapshots
 
-If the planner has detected incompatible snapshots, we will destroy them. But since this can be dangerous and is normally not needed, you have to enable this with `--destroy-incompatible`
-
-Otherwise the dataset will fail.
+With `--destroy-incompatible`, zfs-autobackup destroys the incompatible snapshots. Without this option, the dataset fails. Usually you do not need this option, and it can be dangerous.
 
 ### Step 3.4: Transferring snapshots
 
-Now the snapshots are actually transferred, unless `--no-send` is used.
+zfs-autobackup transfers the snapshots. `--no-send` disables this.
 
-If `--other-snapshots` is specified, we will also transfer snapshots that do not match our `--snapshot-format`. These other snapshots will never be destroyed.
+Before the first snapshot, zfs-autobackup does a rollback if you use `--rollback`.
 
-For each snapshot we:
-* Check if we need to resume an aborted transfer.
-* Handle [Encryption](Encryption) options. (`--encrypt` and `--decrypt`)
-* Transfer the data, using various [Transfer options](Piping) (`--zfs-compressed`, `--compress`, `--send-pipe`, `--recv-pipe`, `--buffer`, `--rate`)
-* Filter/set properties according to `--set-properties` and `--filter-properties`. Since v4.0 all properties starting with `autobackup:` are always filtered when receiving.
-* Add/remove [holds](Common-snapshots-and-holds), unless `--no-holds` is used. (Use `--hold-format` to specify the name of this hold)
-* Bookmark the new common snapshot on the source, unless `--no-bookmarks` is used. (new in v4.0, see [Common snapshots and holds](Common-snapshots-and-holds)) This way the source snapshot itself can be destroyed by the thinner, while incremental sends remain possible.
+For each snapshot, zfs-autobackup:
 
-Just before the first snapshot is transferred, we do a rollback, if `--rollback` is specified.
+* Resumes an aborted transfer, if necessary.
+* Applies the [Encryption](Encryption) options `--encrypt` and `--decrypt`.
+* Transfers the data with the [transfer options](Piping): `--zfs-compressed`, `--compress`, `--send-pipe`, `--recv-pipe`, `--buffer` and `--rate`.
+* Filters and sets properties with `--filter-properties` and `--set-properties`. Since v4.0, it always filters `autobackup:` properties.
+* Adds and releases [holds](Common-snapshots-and-holds). `--no-holds` disables this. `--hold-format` sets the name of the hold.
+* Bookmarks the new common snapshot on the source (new in v4.0). `--no-bookmarks` disables this.
 
-If it's an initial transfer that created a new target dataset, we try to [automount](Mounting) the target after the first snapshot is transferred.
+After the first snapshot of a new target dataset, zfs-autobackup tries to [mount](Mounting) the target.
 
-We destroy obsolete snapshots from the planning phase as soon as possible. (`--no-thinning` effectively disables this )
+zfs-autobackup destroys the obsolete snapshots from the planning step as soon as possible.
+
+With `--other-snapshots`, zfs-autobackup also transfers snapshots that do not agree with `--snapshot-format`. It never destroys these snapshots.
 
 #### Extra transfer options
 
-
-* `--ignore-transfer-errors`: Ignore ZFS transfer errors. It still checks if received filesystem exists. This is useful to ignore some acltype errors.
-* `--clear-refreservation`: Filter "refreservation" property. Recommended to save space. Same as `--filter-properties` refreservation.
-* `--clear-mountpoint`:  Set property `canmount=noauto` for new datasets.  Recommended, prevents mount conflicts. Same as `--set-properties canmount=noauto`. Also see [Mounting](Mounting)
-* `--strip-path N`: Number of directories to strip from target path. An example is given in the Getting started guide.
-* `--force`: Use `zfs -F` option to force overwrite/rollback. Useful with `--strip-path=1`. Use with care!
+* `--ignore-transfer-errors`: Ignore ZFS transfer errors. zfs-autobackup still checks that the received dataset exists. This is useful for some `acltype` errors.
+* `--clear-refreservation`: Filter the `refreservation` property. This saves space. Recommended.
+* `--clear-mountpoint`: Set `canmount=noauto` on new datasets. This prevents mount conflicts. Recommended. See [Mounting](Mounting).
+* `--strip-path N`: Remove N parts from the target path. See [Stripping the path](Home#stripping-the-path).
+* `--force`: Use `zfs -F` to force an overwrite or rollback. Useful with `--strip-path=1`. Be careful.
 
 #### Clones (new in v4.0)
 
-Since v4.0 zfs-autobackup preserves clone relationships during replication: if a selected source dataset is a clone of another dataset, the target dataset will also be created as a clone. This saves a lot of space and transfer time. (Useful with for example Proxmox linked-clones)
+If a selected source dataset is a clone, zfs-autobackup also makes the target dataset a clone. This saves space and transfer time, for example with Proxmox linked clones.
 
-Snapshots that are needed as clone-origin are automatically included in the transfer, even if they otherwise wouldn't be selected.
+zfs-autobackup includes the snapshots that are clone origins, also when they are not selected.
 
-Use `--no-clone` to get the old behavior: clones are then replicated as full standalone datasets.
+Use `--no-clone` to replicate clones as full datasets.
 
 ## Step 4: Handle missing datasets
 
-Datasets that are missing or deselected, but still exist in the target-path are called missing datasets.
-
-The handling of those is described [here](Thinner#destroying-missing-datasets) (`--destroy-missing` )
-
+A missing dataset is a dataset in the target path that is not selected on the source anymore. See [Destroying missing datasets](Thinner#destroying-missing-datasets) (`--destroy-missing`).
 
 ## Thinner
 
-The thinner decides when a snapshot is obsolete. Look at [Thinner](Thinner) for more info. (`--keep-source` and `--keep-target`)
-
+The thinner finds and destroys obsolete snapshots. See [Thinner](Thinner) (`--keep-source` and `--keep-target`).
 
 ## Running without root
 
-In order to run zfs-autobackup without root permissions, you'll need to set a few ZFS permissions. The permissions required differ for receiving and sending.
+To run zfs-autobackup without root, give these ZFS permissions.
 
-On the machine you want to sync the dataset from, you'll need these permissions:
+On the source:
 
 ```console
 root@source:~# zfs allow -u localuser mount,send,hold,snapshot,destroy,release,bookmark rpool
 ```
 
-(The `bookmark` permission is needed since v4.0, unless you use `--no-bookmarks`.)
+Since v4.0, the `bookmark` permission is necessary, unless you use `--no-bookmarks`.
 
-On the receiving side, you need these:
+On the target:
 
 ```console
 root@target:~# zfs allow -u remoteuser compression,mountpoint,create,mount,receive,rollback,destroy,release,hold,userprop,readonly,canmount,dedup tank/backups/rpool
 ```
 
-Depending on your use-case, you can always try to restrict these permissions further.
+You can try to remove permissions that your setup does not need.
 
 ### /dev/zfs permissions
 
-On some distributions like Alpine linux, you will need to change the permissions of /dev/zfs, so that regular users can write to it. This is safe, since the zfs kernel module handles access restrictions internally. (via zfs allow etc)
+On some distributions, for example Alpine Linux, normal users cannot write to `/dev/zfs`. To repair this:
 
-If you have trouble, make sure to check this, or just fix it with `chmod 666 /dev/zfs`
+```console
+chmod 666 /dev/zfs
+```
 
-
+This is safe. The ZFS kernel module controls the access itself, with `zfs allow`.

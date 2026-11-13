@@ -1,22 +1,20 @@
 ## Mounting ZFS datasets
 
-TLDR: Always use `--clear-mountpoint` unless you have good reasons not to.
+**Summary:** Always use `--clear-mountpoint`, unless you have a good reason not to.
 
-When a target dataset is mounted, in some cases ZFS might modify a parent dataset. 
-
-On the next backup run you'll get this dreaded message:
+When ZFS mounts a target dataset, it can change the parent dataset. The next backup then fails with:
 
 ```
- cannot receive incremental stream: destination has been modified since most recent snapshot
+cannot receive incremental stream: destination has been modified since most recent snapshot
 ```
 
-If you then proceed to use `--rollback` or `--force` things might get weird:  ZFS will yank away the underlying directory, while its still mounted. If you use `ls` on a folder you wont see the mountpoint, but you can still access it.
+If you then use `--rollback` or `--force`, ZFS removes the directory under a mounted dataset. `ls` does not show the mount point, but you can still use it. This is confusing.
 
-**In version 3.3 of zfs-autobackup this will seem to be more prominent, because mounting has improved. Normally this problem would happen later after you reboot or zfs mount -a**
+Since v3.3, zfs-autobackup mounts datasets better, so you see this problem sooner. In older versions it usually occurred after a reboot or `zfs mount -a`.
 
 ## Possible causes
 
-Consider this pool:
+An example source pool:
 
 ```
 dataset:         mounted at:
@@ -25,14 +23,7 @@ pool/sub1        /pool/sub1
 pool/sub1/sub2   /pool/sub1/sub2
 ```
 
-This means the following mount-point directories where created:
-* The root filesystem has a directory named `pool`
-* Dataset `pool` has a directory named `sub1`
-* Dataset `pool/sub1` has a directory named `sub2`
-
-### Target side 
-
-Now if we only select `pool` and `pool/sub1/sub2` to backup, then the target server will look like this:
+You only select `pool` and `pool/sub1/sub2`. The target then is:
 
 ```
 dataset:                mounted at:
@@ -40,37 +31,32 @@ backup/pool             /pool
 backup/pool/sub1/sub2   /pool/sub1/sub2
 ```
 
-This means the following mount-point directories are needed:
-* The root filesystem has a directory named `pool`
-* Dataset `backup/pool` has a directory named `sub1/sub2` !
-
-So `sub2` will be created in `sub1`, thus modifying the dataset!
+`backup/pool/sub1` does not exist on the target. Thus, ZFS makes the directory `sub1/sub2` in the dataset `backup/pool` to mount `sub2`. This changes `backup/pool`.
 
 ## Solution
 
-The best solution is to use the `--clear-mountpoint` option of zfs-autobackup. This will set canmount=noauto on newly received datasets.
+Use `--clear-mountpoint`. It sets `canmount=noauto` on new target datasets. To read the data, mount only the necessary dataset with `zfs mount`.
 
-When you need to access the data you can use zfs mount to mount just one dataset and leave the rest untouched.
-
-**Note that this option also prevents bootproblems, in case a dataset has a mountpoint that conflicts with existing mountpoints.**
+**This option also prevents boot problems when a target mount point conflicts with an existing mount point.**
 
 ### Fix the problem manually
 
-If you forgot to use --clear-mount, you can use some shell magic to fix it, for example for `test_target1`:
+If you forgot `--clear-mountpoint`, do these steps. This example uses the target `test_target1`.
 
-```console
- # zfs list -H -oname -r test_target1|xargs zfs set canmount=noauto
- # zfs list -H -oname -r test_target1|xargs -n1 zfs umount
-```
+1. Set `canmount=noauto` on all target datasets and unmount them:
 
-After this you will have to use the `--rollback` option once to remove all the changes.
+   ```console
+   # zfs list -H -oname -r test_target1|xargs zfs set canmount=noauto
+   # zfs list -H -oname -r test_target1|xargs -n1 zfs umount
+   ```
+
+2. Run zfs-autobackup one time with `--rollback` to remove the changes.
 
 ## Workarounds
 
-These are some workarounds if cant use the method above, but they are not a perfect solution:
+If you cannot use `--clear-mountpoint`, these workarounds are possible. None of them is perfect.
 
-* Create the needed directories on the source side.
-* Just use `--rollback` (or `--force`) all the time. This is kind of ugly and will confuse mountpoints and give various problems.
-* Set the `readonly=on` property on the target dataset. This prevents modification, but doesn't allow you to mount some datasets.
-* Manualy change the mountpoint of a target dataset to something like /mnt.
-
+* Make the necessary directories on the source.
+* Always use `--rollback` or `--force`. This is not clean, and it causes problems with mount points.
+* Set `readonly=on` on the target dataset. This prevents changes, but some datasets then cannot mount.
+* Change the mount point of the target dataset manually, for example to `/mnt`.

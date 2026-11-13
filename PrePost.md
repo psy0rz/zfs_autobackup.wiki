@@ -1,41 +1,41 @@
 ## Running custom commands before and after snapshotting
 
-You can run commands before and after the snapshot to freeze databases for example, to make the on-disk data consistent before snapshotting.
+You can run commands before and after the snapshot. For example: freeze a database, so that the data on the disk is consistent.
 
 ## When is this needed?
 
-ZFS snapshots are atomic per pool. There wont be any corruption if something tries to write during the making of a snapshot. 
+Usually it is not necessary.
 
-If you restore a snapshot, the application will just think the server (or application) had a regular crash.
+ZFS snapshots are atomic per pool. Writes during the snapshot do not cause corruption. After a restore, the application sees the same state as after a crash. Most modern databases and applications can recover from this.
 
-Most modern databases and applications can handle this fine, so usually freezing isnt needed in that case. 
+If you use more than one pool, the snapshots are only atomic per pool.
 
-Note that if you use multiple pools, the snapshots are only atomic per pool. 
 ## Method 1: Use snapshot mode
 
-Its possible to use zfs-autobackup in snapshot-only mode. This way you can just create a script that contains the pre and post steps:
+Use zfs-autobackup without a target to make only the snapshot. Put the commands around it in a script:
 
 ```console
-#freeze stuff
+# freeze
 some-freeze-command
 
-#make snapshot
+# make the snapshot
 zfs-autobackup backup1
 
-#unfreeze stuff
+# unfreeze
 some-unfreeze-command
 
-#make backup
+# make the backup
 zfs-autobackup backup1 --no-snapshot --ssh-target backupserver backups/db1
 ```
 
-This has the disadvantage that you might have to do the error handling yourself. Also if the source is remote, you have to use the correct ssh command and escaping as well.
+Disadvantages:
+
+* You must do the error handling yourself.
+* If the source is remote, you must write the SSH commands and the escaping yourself.
 
 ## Method 2: Use --pre-snapshot-cmd and --post-snapshot-cmd
 
-With this method, zfs-autobackup will handle the pre and post execution for you.
-
-For example:
+zfs-autobackup runs the commands for you:
 
 ```sh
 zfs-autobackup \
@@ -44,8 +44,8 @@ zfs-autobackup \
  --ssh-target backupserver backups/db1
 ```
 
-The way this works:
+How it works:
 
-* The pre and post commands are always executed on the source side. (via ssh if needed)
-* If a pre-command fails, it will immediately execute the post-commands and exit with an error code.
-* All post-commands are always executed. Even if the pre-commands or actual snapshot have failed. This way you can be sure that stuff is always cleaned up and unfreezed.
+* zfs-autobackup always runs the commands on the source. It uses SSH if necessary.
+* If a pre-command fails, zfs-autobackup runs the post-commands and stops with an error code.
+* zfs-autobackup always runs all post-commands, also when a pre-command or the snapshot fails. Thus, it always unfreezes.

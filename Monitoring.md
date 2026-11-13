@@ -1,27 +1,25 @@
 ## Monitoring if zfs-autobackup succeeds
 
-On completion, zfs-autobackup returns an exit code:
+zfs-autobackup gives an exit code:
 
-* `0`: Everything went fine, no important errors.
-* `x`: Snapshotting was ok, but there are `x` datasets that aborted with a fatal error.
-* `255`: Wrong options or other major failure, probably nothing succeeded. 
+| Exit code | Meaning |
+|-----------|---------|
+| `0`   | No important errors. |
+| `x`   | The snapshots are correct, but `x` datasets failed with a fatal error. |
+| `255` | Incorrect options or another large failure. Probably nothing succeeded. |
 
 ### Output
 
-Without `--verbose` or `--debug`, zfs-autobackup only echos (zfs) errors and warnings to stderr. Complete silence means everything is fine.
+Without `--verbose` or `--debug`, zfs-autobackup only writes errors and warnings to stderr. No output means that all is correct. Thus, cron only sends you an email when there is a problem.
 
-So if you stick it in a crontab it should only mail you if something is wrong.
-
-If it detects a tty it will output progress updates to stdout.
+On a terminal (tty), zfs-autobackup also writes progress to stdout.
 
 ## Monitoring example with Zabbix-jobs
 
-You can monitor backups by using my zabbix-jobs script. (<https://github.com/psy0rz/stuff/tree/master/zabbix-jobs>)
-
-Put this command directly after the zfs_backup command in your cronjob:
+You can use my [zabbix-jobs](https://github.com/psy0rz/stuff/tree/master/zabbix-jobs) script. Put this command directly after zfs-autobackup in your cron job:
 
 ```console
 zabbix-job-status backup_smartos01_fs1 daily $?
 ```
 
-This will update the zabbix server with the exit code and will also alert you if the job didn't run for more than 2 days.
+This sends the exit code to the Zabbix server. Zabbix also gives an alert if the job did not run for more than 2 days.

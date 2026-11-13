@@ -1,22 +1,21 @@
 ## Backup a proxmox cluster with HA replication
 
-We've created a script that will backup all the relevant data of your whole proxmox cluster. (your cluster has to be installed with zfs)
+This script backs up all important data of a Proxmox cluster. The cluster must use ZFS.
 
-Proxmox can do zfs replication between nodes if you enable it. Because of this, a dataset can exist on multiple nodes, but is only active at one of the nodes. We need to make sure we only backup the active dataset and exclude the rest. This is where the --exclude-received options comes in.
+Proxmox can replicate ZFS datasets between nodes. A dataset can then exist on more than one node, but it is only active on one node. The script must only back up the active dataset. `--exclude-unchanged` does this: the copies that are not active do not change.
 
-In the example below we have 3 nodes, named pve1, pve2 and pve3.
+This example has 3 nodes: `pve1`, `pve2` and `pve3`.
 
 ### Preparing the proxmox nodes
 
-No preparation is needed, the script will take care of everything. You only need to setup the ssh keys, so that the backup server can access the proxmox server.
+Only set up the SSH keys, so that the backup server can log in to the Proxmox nodes. The script does all other steps.
 
-TIP: make sure your backup server is firewalled and cannot be reached from any production machine.
+**Tip:** Use a firewall on the backup server. Production machines must not have access to it.
 
 ### SSH config on backup server
 
-I use ~/.ssh/config to specify how to reach the various hosts.
+Put the SSH settings in `~/.ssh/config`. In this example, the backup is offsite and uses port forwarding to the Proxmox nodes:
 
-In this example we are making an offsite copy and use portforwarding to reach the proxmox machines:
 ```
 Host *
     ControlPath ~/.ssh/control-master-%r@%h:%p
@@ -39,11 +38,12 @@ Host pve3
 
 ### Backup script
 
-I use the following backup script on the backup server.
+Run this script on the backup server. Change `HOSTS`, `TARGET` and `NAME` for your setup.
 
-Adjust the variables HOSTS TARGET and NAME to your needs.
+For each node, the script makes two backups:
 
-Remember, if you need specific ssh-settings, use ~/.ssh/config. 
+* `rpool/ROOT` (the system) to a separate directory per node.
+* `rpool/data` (the VM and container disks) to one shared directory.
 
 ```shell
 #!/bin/bash
@@ -82,4 +82,4 @@ for HOST in $HOSTS; do
 done
 ```
 
-This script will also send the backup status to Zabbix. (if you've installed my zabbix-job-status script https://github.com/psy0rz/stuff/tree/master/zabbix-jobs)
+The script also sends the backup status to Zabbix, if you installed my [zabbix-job-status script](https://github.com/psy0rz/stuff/tree/master/zabbix-jobs).
