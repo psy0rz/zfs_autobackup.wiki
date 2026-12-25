@@ -2,12 +2,28 @@
 
 New to zfs-autobackup? Read [Getting started](Home) first. It shows how to do the usual tasks. This manual explains how zfs-autobackup works and what each option does.
 
+## What's new in v4.1
+
+* **Clear `--destroy-...` options**: `--rollback`, `--force`, `-F` and `--destroy-incompatible` are removed and give an error. Three new options replace them. The name of each option tells you what you can lose. See [Incompatible targets](#step-33-handle-incompatible-targets).
+
+  | Old option | New option |
+  |------------|------------|
+  | `--rollback` | `--destroy-changes` |
+  | `--destroy-incompatible` | `--destroy-incompatible-snapshots` |
+  | `--force` or `-F`, to remove changes on the target | `--destroy-changes` |
+  | `--force` or `-F`, to overwrite an existing target dataset | `--destroy-incompatible-datasets` |
+  | `--destroy-incompatible -F` | `--destroy-incompatible-datasets` |
+
+* **Safer than `-F`**: `-F` could also destroy newer target snapshots without a message. zfs-autobackup now shows each snapshot that it destroys.
+* **`--test` finds changes on the target**: a target that was changed after its latest snapshot now also gives an error with `--test`.
+* **`--no-send` ignores incompatible targets**: if there is nothing to send, an incompatible target does not give an error, and the `--destroy-changes` and `--destroy-incompatible-...` options destroy nothing.
+
 ## What's new in v4.0
 
 * **Bookmarks**: After each successful transfer, zfs-autobackup bookmarks the common snapshot on the source. The thinner can then destroy the snapshot, and incremental sends stay possible. The bookmark has the GUID of the target dataset, so you can send the same backup to more than one target. Disable with `--no-bookmarks`. See [Common snapshots and holds](Common-snapshots-and-holds).
 * **Clones**: zfs-autobackup keeps clone relationships. It does not replicate clones as full datasets anymore. It includes the clone-origin snapshots automatically. Disable with `--no-clone`.
 * **`autobackup:` properties are filtered**: zfs-autobackup filters all properties that start with `autobackup:` when it receives a dataset. This prevents recursive replication between backup partners. `--exclude-received` is removed and gives an error. To remove existing properties on the target, do this one time: `zfs inherit -r autobackup:backup1 pool/backup1`
-* **Missing common snapshot**: zfs-autobackup now sees all target snapshots as incompatible. Use `--destroy-incompatible -F` to repair this. You do not have to destroy the target dataset. zfs-autobackup tells you when to use these options.
+* **Missing common snapshot**: zfs-autobackup now sees all target snapshots as incompatible. Use `--destroy-incompatible-datasets` to overwrite the target dataset and start again. You do not have to destroy the target dataset manually. zfs-autobackup tells you when to use this option.
 * **Migration from other tools**: zfs-autobackup can start from any common snapshot or bookmark, also when the name does not agree with `--snapshot-format`.
 * **Tags**: `--tag` adds an administrative tag to snapshot names.
 * Python 3.2 or higher is necessary. Python 2 is not supported anymore.
@@ -23,14 +39,15 @@ usage: zfs-autobackup [--help] [--test] [--verbose] [--debug] [--debug-output] [
                       [--pre-snapshot-cmd COMMAND] [--post-snapshot-cmd COMMAND] [--min-change BYTES] [--allow-empty]
                       [--other-snapshots] [--set-snapshot-properties PROPERTY=VALUE,...] [--no-guid-check] [--no-send]
                       [--no-holds] [--no-bookmarks] [--no-clone] [--clear-refreservation] [--clear-mountpoint]
-                      [--filter-properties PROPERTY,...] [--set-properties PROPERTY=VALUE,...] [--rollback] [--force]
-                      [--destroy-incompatible] [--ignore-transfer-errors] [--decrypt] [--encrypt] [--zfs-compressed]
-                      [--compress [TYPE]] [--rate DATARATE] [--buffer SIZE] [--buffer-chunk-size BUFFERCHUNKSIZE]
-                      [--send-pipe COMMAND] [--recv-pipe COMMAND] [--no-thinning] [--keep-source SCHEDULE]
-                      [--keep-target SCHEDULE] [--destroy-missing SCHEDULE]
+                      [--filter-properties PROPERTY,...] [--set-properties PROPERTY=VALUE,...] [--destroy-changes]
+                      [--destroy-incompatible-snapshots] [--destroy-incompatible-datasets] [--ignore-transfer-errors]
+                      [--decrypt] [--encrypt] [--zfs-compressed] [--compress [TYPE]] [--rate DATARATE] [--buffer SIZE]
+                      [--buffer-chunk-size BUFFERCHUNKSIZE] [--send-pipe COMMAND] [--recv-pipe COMMAND]
+                      [--no-thinning] [--no-thinning-missing] [--keep-source SCHEDULE] [--keep-target SCHEDULE]
+                      [--destroy-missing SCHEDULE]
                       [BACKUP-NAME] [TARGET-PATH]
 
-zfs-autobackup v4.0-beta3 - (c)2026 E.H.Eefting (edwin@datux.nl)
+zfs-autobackup v4.1-beta1 - (c)2026 E.H.Eefting (edwin@datux.nl)
 
 positional arguments:
   BACKUP-NAME           Name of the backup to select
@@ -111,11 +128,15 @@ Transfer options:
   --set-properties PROPERTY=VALUE,...
                         List of propererties to override when receiving filesystems. (you can still restore them with
                         zfs inherit -S)
-  --rollback            Rollback changes to the latest target snapshot before starting. (normally you can prevent
+  --destroy-changes     Discard changes made on the target after its latest snapshot. (normally you can prevent
                         changes by setting the readonly property on the target_path to on)
-  --force, -F           Use zfs -F option to force overwrite/rollback. (Useful with --strip-path=1, but use with care)
-  --destroy-incompatible
-                        Destroy incompatible snapshots on target. Use with care! (also does rollback of dataset)
+  --destroy-incompatible-snapshots
+                        Destroy incompatible target snapshots that are newer than the common snapshot, also if they
+                        were not made by this tool. Use with care! (implies --destroy-changes)
+  --destroy-incompatible-datasets
+                        DANGER: Overwrite existing target datasets that have no common snapshot, destroying ALL their
+                        snapshots and data. (implies --destroy-incompatible-snapshots. Useful to start over, or for
+                        the first run with --strip-path=1)
   --ignore-transfer-errors
                         Ignore transfer errors (still checks if received filesystem exists. useful for acltype errors)
   --decrypt             Decrypt data before sending it over.
@@ -134,6 +155,9 @@ Data transfer options:
 
 Thinner options:
   --no-thinning         Do not destroy any snapshots.
+  --no-thinning-missing
+                        Do not thin the snapshots of target datasets that are missing on the source, keeping their
+                        whole history. They are only reported. Implied by --no-thinning.
   --keep-source SCHEDULE
                         Thinning schedule for old source snapshots. Default: 10,1d1w,1w1m,1m1y
   --keep-target SCHEDULE
@@ -151,7 +175,7 @@ By default, zfs-autobackup:
 * Keeps all dataset properties. This can cause problems, for example with [Mounting](Mounting).
 * Keeps the full dataset paths. To change this, see [Stripping the path](Home#stripping-the-path).
 * Only changes snapshots that agree with the zfs-autobackup format.
-* Does not roll back or force anything.
+* Does not destroy changes, incompatible snapshots or existing datasets on the target. It stops and tells you which `--destroy-...` option you need.
 * Checks everything, and stops early with a clear message.
 
 Most options change one of these defaults.
@@ -254,7 +278,7 @@ If the target dataset exists, zfs-autobackup:
 
 1. Finds the [common snapshot or bookmark](Common-snapshots-and-holds). Since v4.0, a bookmark on the source can also be the start point. Its name does not have to agree with `--snapshot-format`. This makes migration from other tools easy.
 2. Checks the GUID of the common snapshot. `--no-guid-check` disables this.
-3. Finds the incompatible snapshots: target snapshots that are newer than the common snapshot. If there is no common snapshot or bookmark, all target snapshots are incompatible. Since v4.0, `--destroy-incompatible -F` repairs this. zfs-autobackup tells you when to use these options.
+3. Finds the incompatible snapshots: target snapshots that are newer than the common snapshot. Newer snapshots without changes are compatible, unless the transfer uses [raw mode](Encryption). If there is no common snapshot or bookmark, all target snapshots are incompatible. See [step 3.3](#step-33-handle-incompatible-targets).
 
 Then the [Thinner](Thinner) finds the obsolete snapshots. It only examines snapshots that agree with `--snapshot-format`. With `--no-thinning`, there are no obsolete snapshots.
 
@@ -262,15 +286,36 @@ Then the [Thinner](Thinner) finds the obsolete snapshots. It only examines snaps
 
 zfs-autobackup destroys the obsolete snapshots on the source and on the target. This makes space for the sync. `--no-thinning` disables this.
 
-### Step 3.3: Destroy incompatible snapshots
+### Step 3.3: Handle incompatible targets
 
-With `--destroy-incompatible`, zfs-autobackup destroys the incompatible snapshots. Without this option, the dataset fails. Usually you do not need this option, and it can be dangerous.
+Sometimes the target has something that prevents the transfer. zfs-autobackup never destroys this without your permission. The dataset fails before the transfer, and the error tells you which option you need.
+
+There are three levels. Each level includes the levels above it:
+
+| Option | Use it when | What you lose on the target |
+|--------|-------------|-----------------------------|
+| `--destroy-changes` | The target was changed after its latest snapshot. | The changes after the latest snapshot. All snapshots stay. |
+| `--destroy-incompatible-snapshots` | The target has incompatible snapshots after the common snapshot. | The incompatible snapshots and all changes after the common snapshot. This includes snapshots that other tools or users made. |
+| `--destroy-incompatible-datasets` | The target dataset exists, but there is no common snapshot. | **All snapshots and all data of the target dataset.** zfs-autobackup sends the full dataset again. |
+
+The options do nothing if they are not necessary. For example, `--destroy-incompatible-datasets` does not overwrite a target dataset that has a common snapshot.
+
+Obey these rules:
+
+1. Read the error first, and find the cause.
+2. Use the option from the error message. Do not use a higher level.
+3. Add `--test` to see what zfs-autobackup will destroy.
+4. Use the option one time. Do not put it in your script.
+
+If there is nothing to send, or with `--no-send`, zfs-autobackup skips this step.
+
+To prevent changes on the target, see [Mounting](Mounting) and set `readonly=on` on the target dataset.
+
+These options have no relation to `--destroy-missing`. See [step 4](#step-4-handle-missing-datasets).
 
 ### Step 3.4: Transferring snapshots
 
 zfs-autobackup transfers the snapshots. `--no-send` disables this.
-
-Before the first snapshot, zfs-autobackup does a rollback if you use `--rollback`.
 
 For each snapshot, zfs-autobackup:
 
@@ -293,7 +338,6 @@ With `--other-snapshots`, zfs-autobackup also transfers snapshots that do not ag
 * `--clear-refreservation`: Filter the `refreservation` property. This saves space. Recommended.
 * `--clear-mountpoint`: Set `canmount=noauto` on new datasets. This prevents mount conflicts. Recommended. See [Mounting](Mounting).
 * `--strip-path N`: Remove N parts from the target path. See [Stripping the path](Home#stripping-the-path).
-* `--force`: Use `zfs -F` to force an overwrite or rollback. Useful with `--strip-path=1`. Be careful.
 
 #### Clones (new in v4.0)
 

@@ -135,8 +135,8 @@ To make the target structure the same as the source:
 2. Exclude the datasets that you do not want. Do this **before** the first real run.
 3. Use `--strip-path=1`.
 4. Use the target pool as the target path. In this example: `data`.
-5. Do a test run with `--test` and without `--force`.
-6. If necessary, use `--force` one time to overwrite the existing target pool.
+5. Do a test run with `--test` and without `--destroy-...` options.
+6. If necessary, use `--destroy-incompatible-datasets` one time to overwrite the existing target pool. **This destroys all snapshots and data of the target datasets that have no common snapshot.**
 
 ### Pull or push?
 
@@ -250,8 +250,8 @@ Different backup names are still easier to understand.
 
 * Use `--clear-mountpoint` to prevent many problems. See [Mounting](Mounting).
 * Use `--debug` to see the commands that zfs-autobackup runs. It stops at the first error.
-* Use `--force`, `--destroy-incompatible` and `--rollback` only one time, when necessary. Do not put them in your script. If you need them again and again, find the cause.
-* Set `readonly=on` on the target dataset. This prevents changes to the contents of the target. A change on the target causes the next backup to fail. (`zfs rollback` on the target usually repairs this.) zfs-autobackup can still receive new datasets and change properties.
+* Use `--destroy-changes`, `--destroy-incompatible-snapshots` and `--destroy-incompatible-datasets` only one time, when necessary. Do not put them in your script. If you need them again and again, find the cause. See [the manual](Manual#step-33-handle-incompatible-targets).
+* Set `readonly=on` on the target dataset. This prevents changes to the contents of the target. A change on the target causes the next backup to fail. (`--destroy-changes` repairs this.) zfs-autobackup can still receive new datasets and change properties.
 * Use `--clear-refreservation` to save space on the backup machine.
 * zfs-autobackup uses holds. Thus `zfs destroy` of a snapshot can give "dataset is busy". See [Problems](Problems#dataset-is-busy).
 

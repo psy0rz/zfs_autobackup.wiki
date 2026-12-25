@@ -2,13 +2,14 @@
 
 **Summary:** Always use `--clear-mountpoint`, unless you have a good reason not to.
 
-When ZFS mounts a target dataset, it can change the parent dataset. The next backup then fails with:
+When ZFS mounts a target dataset, it can change the parent dataset. The next backup then fails with one of these errors:
 
 ```
+Target was changed after its latest snapshot. Use --destroy-changes to discard these changes.
 cannot receive incremental stream: destination has been modified since most recent snapshot
 ```
 
-If you then use `--rollback` or `--force`, ZFS removes the directory under a mounted dataset. `ls` does not show the mount point, but you can still use it. This is confusing.
+If you then use `--destroy-changes`, ZFS removes the directory under a mounted dataset. `ls` does not show the mount point, but you can still use it. This is confusing.
 
 Since v3.3, zfs-autobackup mounts datasets better, so you see this problem sooner. In older versions it usually occurred after a reboot or `zfs mount -a`.
 
@@ -50,13 +51,13 @@ If you forgot `--clear-mountpoint`, do these steps. This example uses the target
    # zfs list -H -oname -r test_target1|xargs -n1 zfs umount
    ```
 
-2. Run zfs-autobackup one time with `--rollback` to remove the changes.
+2. Run zfs-autobackup one time with `--destroy-changes` to remove the changes.
 
 ## Workarounds
 
 If you cannot use `--clear-mountpoint`, these workarounds are possible. None of them is perfect.
 
 * Make the necessary directories on the source.
-* Always use `--rollback` or `--force`. This is not clean, and it causes problems with mount points.
+* Always use `--destroy-changes`. This is not clean, and it causes problems with mount points.
 * Set `readonly=on` on the target dataset. This prevents changes, but some datasets then cannot mount.
 * Change the mount point of the target dataset manually, for example to `/mnt`.

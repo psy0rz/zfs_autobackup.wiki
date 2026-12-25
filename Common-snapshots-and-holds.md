@@ -11,10 +11,12 @@ If you are new to ZFS, these terms can be confusing. This page explains them.
 ZFS can do incremental transfers: it sends only the differences between two snapshots. For this, ZFS has these rules:
 
 * The start snapshot must exist on the source and on the target. This is the **common snapshot**. Since v4.0, a bookmark on the source is also sufficient. See below.
-* The target must not have snapshots that are newer than the common snapshot. Usually this does not occur. If it occurs, use `--destroy-incompatible`.
+* The target must not have changes after the common snapshot. Usually this does not occur. If it occurs, use `--destroy-changes`, or `--destroy-incompatible-snapshots` if the changes are in newer snapshots.
 * The encryption must be compatible. See [Encryption](Encryption).
 
-**Without a common snapshot or bookmark, ZFS must send the full dataset again.** Since v4.0, zfs-autobackup sees all target snapshots as incompatible in this situation. Use `--destroy-incompatible -F` to repair it. zfs-autobackup tells you when to use these options, because they can be dangerous. In older versions, you had to destroy the target snapshots manually and use `-F`.
+**Without a common snapshot or bookmark, ZFS must send the full dataset again.** Since v4.0, zfs-autobackup sees all target snapshots as incompatible in this situation. Use `--destroy-incompatible-datasets` to overwrite the target dataset and start again. **This destroys all snapshots and data of that target dataset.**
+
+zfs-autobackup tells you when you need one of these options. See [the manual](Manual#step-33-handle-incompatible-targets) for the differences.
 
 ## Bookmarks (new in v4.0)
 
